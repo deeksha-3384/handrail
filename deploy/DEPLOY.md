@@ -48,25 +48,42 @@ Local URLs:
 
 Agent and database ports are not published to the host.
 
-## 4. PostgreSQL
+## Verification status and current limitations
 
-The local Compose configuration provisions PostgreSQL 16 using a named persistent volume.
+### PostgreSQL
 
-The backend uses SQLAlchemy and psycopg v3. DATABASE_URL selects the database connection.
+PostgreSQL 16.16 application-level acceptance testing passed all eight required checks.
 
-The backend Dockerfile initializes the schema before starting Uvicorn.
+- All 17 database tables initialized successfully.
+- Previously failing database-backed endpoints return HTTP 200.
+- Gateway proposal creation returns HTTP 202 with approval required.
+- Application-generated audit logging verified.
+- Existing and newly created records persist across backend restarts.
+- All five tested database fingerprints remain identical after restart.
+- No duplicate or overwritten records detected in the tested tables.
+- PostgreSQL seed compatibility fix 644cda5 has been merged into main.
 
-Schema initialization uses SQLAlchemy create_all. Existing schema changes may require explicit migrations.
+### Frontend
 
-To stop services while preserving data:
+The combined Next.js production build passed, including generation of all 14 static pages.
 
-```bash
-docker compose -f deploy/docker-compose.yml down
-```
+The production dependency audit reported one critical and one high severity vulnerability. Security assessment is required before public exposure.
 
-Do not use down -v unless intentionally deleting all local database data.
+### Deployment security
 
-Local development passwords are not suitable for deployed environments.
+Local verification confirmed private agent and database networking, disabled MCP route registration and rejection of external dataset evaluation with HTTP 403.
+
+The shared mock environment requires appropriate access restrictions before public deployment.
+
+Initial deployment settings:
+
+- MOCK_MODE=true
+- REAL_GATEWAY=true
+- HANDRAIL_MCP_ENABLED=false
+
+Real Google operations remain disabled pending controlled OAuth verification.
+
+Railway and Vercel runtime verification remains pending.
 
 ## 5. Railway deployment
 

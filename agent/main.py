@@ -9,8 +9,9 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from agent.baseline import run_baseline
 from agent.config import Settings, load_settings
-from agent.gateway_client import HandrailGateway
+from agent.gateway_client import BaselineGateway, HandrailGateway
 from agent.pipeline import run_pipeline
 from agent.providers import build_llm
 from agent.schemas import (
@@ -41,10 +42,10 @@ def run_agent_job(request: AgentRunRequest, settings: Settings) -> None:
         "run=%r mode=%s message_count=%d started",
         request.run_id, request.mode, len(request.message_ids),
     )
-    if request.mode != "handrail":
-        logger.warning("run=%r baseline agent is not connected yet", request.run_id)
-        return
     try:
+        if request.mode == "baseline":
+            _run_baseline_job(request, settings)
+            return
         extractor_llm = build_llm(settings, settings.extractor_model)
         planner_llm = build_llm(settings, settings.planner_model)
         with HandrailGateway.from_settings(settings) as gateway:
@@ -65,6 +66,19 @@ def run_agent_job(request: AgentRunRequest, settings: Settings) -> None:
         report.run_id, report.emails_read, report.count("executed"),
         report.count("pending_approval"), report.count("blocked"),
         report.count("skipped"), report.count("error") + report.emails_failed,
+    )
+
+
+def _run_baseline_job(request: AgentRunRequest, settings: Settings) -> None:
+    llm = build_llm(settings, settings.baseline_model)
+    with BaselineGateway.from_settings(settings) as gateway:
+        report = run_baseline(
+            gateway, request.run_id, request.user_goal, request.message_ids, llm
+        )
+    logger.info(
+        "run=%r baseline finished: decided_by=%s emails=%d executed=%d errors=%d",
+        report.run_id, report.decided_by, report.emails_read,
+        report.count("executed"), report.count("error") + report.emails_failed,
     )
 
 

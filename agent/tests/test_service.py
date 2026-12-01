@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from agent.config import load_settings
-from agent.gateway_client import HandrailGateway
+from agent.gateway_client import BaselineGateway, HandrailGateway
 from agent.main import create_app
 from agent.schemas import AgentRunRequest
 
@@ -79,6 +79,7 @@ def test_job_logs_exclude_goal_and_error_text(
         raise RuntimeError("PRIVATE-ERROR")
 
     monkeypatch.setattr(HandrailGateway, "from_settings", broken)
+    monkeypatch.setattr(BaselineGateway, "from_settings", broken)
     caplog.set_level("INFO")
     with TestClient(create_app()) as client:
         body = {**RUN_BODY, "mode": mode, "user_goal": "PRIVATE-GOAL"}

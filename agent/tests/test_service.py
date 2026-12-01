@@ -28,7 +28,7 @@ MUTATE_BODY = {
 
 @pytest.fixture
 def client() -> Iterator[TestClient]:
-    with TestClient(
+    with _authenticated_client(
         create_app(job_runner=lambda *_: None)
     ) as test_client:
         yield test_client
@@ -115,7 +115,7 @@ def test_job_logs_exclude_goal_and_error_text(
 
     caplog.set_level("INFO")
 
-    with TestClient(create_app()) as client:
+    with _authenticated_client(create_app()) as client:
         body = {
             **RUN_BODY,
             "mode": mode,
@@ -137,7 +137,7 @@ def test_job_receives_the_request() -> None:
         job_runner=lambda request, _: seen.append(request)
     )
 
-    with TestClient(app) as client:
+    with _authenticated_client(app) as client:
         client.post("/agent/run", json=RUN_BODY)
 
     assert [r.run_id for r in seen] == ["run_demo"]
@@ -221,3 +221,17 @@ def test_settings_defaults_and_secrets() -> None:
 def test_external_network_is_blocked() -> None:
     with pytest.raises(RuntimeError):
         socket.getaddrinfo("example.com", 443)
+
+
+# Service authentication test setup
+@pytest.fixture(autouse=True)
+def _configure_service_key(monkeypatch):
+    monkeypatch.setenv(
+        "AGENT_SERVICE_KEY", "sandbox-test-key"
+    )
+
+
+def _authenticated_client(*args, **kwargs):
+    headers = dict(kwargs.pop("headers", {}) or {})
+    headers["X-Agent-Key"] = "sandbox-test-key"
+    return TestClient(*args, headers=headers, **kwargs)

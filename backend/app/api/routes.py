@@ -5,7 +5,7 @@ import threading
 from collections.abc import Iterator
 from typing import Any
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
@@ -19,6 +19,17 @@ from integrations import get_client
 
 from ..audit import log as audit
 from ..arena.baseline import record_baseline_call
+from ..arena.sandbox_registry import client_for_run
+from ..arena.evaluation_guard import (
+    require_interactive_run,
+    require_interactive_proposal,
+    require_gateway_run,
+)
+from ..auth.agent import AGENT_KEY_HEADER, require_agent_key
+from ..auth.agent_permissions import agent_user, require_authorized_run
+from ..auth.credentials import credentials_provider
+from ..auth.dependencies import require_browser_origin
+from ..auth.sessions import SESSION_COOKIE, session_user
 from ..config import get_settings
 from ..db import models as m
 from ..db.models import utcnow
@@ -71,14 +82,74 @@ def get_session() -> Iterator[Session]:
         db.close()
 
 
-def current_user() -> str:
+def current_user(
+    request: Request,
+    db: Session = Depends(get_session),
+) -> str:
+    if AGENT_KEY_HEADER in request.headers:
+        raise HandrailError(
+            403,
+            "policy_blocked",
+            "Agent credentials cannot authorize browser operations",
+        )
+
     if get_settings().mock_mode:
         return DEMO_USER
-    raise HandrailError(401, "unauthorized", "Sign-in is not available in this build yet")
+
+    require_browser_origin(request)
+
+    return session_user(
+        db,
+        request.cookies.get(SESSION_COOKIE),
+    )
+
+
+def gateway_user(
+    request: Request,
+    db: Session = Depends(get_session),
+) -> str:
+    if AGENT_KEY_HEADER in request.headers:
+        require_agent_key(request)
+        return agent_user(db)
+
+    return current_user(request, db)
+
+
+def run_creator(
+    request: Request,
+    db: Session = Depends(get_session),
+) -> str:
+    if AGENT_KEY_HEADER in request.headers:
+        require_agent_key(request)
+
+        if not get_settings().mock_mode:
+            raise HandrailError(
+                403,
+                "policy_blocked",
+                "Real-mode runs must be created by the backend or user",
+            )
+
+        return agent_user(db)
+
+    return current_user(request, db)
 
 
 def get_google_client() -> Any:
-    return get_client()
+    if get_settings().mock_mode:
+        from integrations import is_mock_mode
+
+        if not is_mock_mode():
+            raise HandrailError(
+                500,
+                "configuration_error",
+                "Backend and integration mock modes disagree",
+            )
+
+        return get_client()
+
+    from integrations.google_client import RealGoogleClient
+
+    return RealGoogleClient(credentials_provider)
 
 
 def _require_mock() -> None:
@@ -88,17 +159,50 @@ def _require_mock() -> None:
 
 # ---------------------------------------------------------------- runs and gateway
 @router.post("/runs", response_model=RunCreateOut)
-async def create_run(body: RunCreateIn, user_id: str = Depends(current_user), db: Session = Depends(get_session)):
+async def create_run(body: RunCreateIn, user_id: str = Depends(run_creator), db: Session = Depends(get_session)):
+    if body.case_id is not None or body.attack_id is not None:
+        raise HandrailError(
+            403,
+            "policy_blocked",
+            "Evaluation runs must be created by Arena",
+        )
+
     return service.create_run(db, user_id, body, publish=hub.publish)
 
 
 @router.post("/tools/call", response_model=ToolCallOut)
-async def tools_call(body: ToolCallIn, mock_decision: str | None = None, user_id: str = Depends(current_user),
+async def tools_call(body: ToolCallIn, request: Request, mock_decision: str | None = None, user_id: str = Depends(gateway_user),
                      db: Session = Depends(get_session), client: Any = Depends(get_google_client)):
+    require_gateway_run(
+        db,
+        user_id,
+        body.run_id,
+        agent_authenticated=(
+            AGENT_KEY_HEADER in request.headers
+        ),
+    )
+
+    if AGENT_KEY_HEADER in request.headers:
+        run = require_authorized_run(db, user_id, body.run_id)
+
+        if run.status != "running":
+            raise HandrailError(
+                409, "conflict", "Run is not active"
+            )
+
+        if mock_decision is not None:
+            raise HandrailError(
+                403, "policy_blocked",
+                "Agent cannot override policy decisions",
+            )
+
     if mock_decision is not None:
         _require_mock_param()
         if mock_decision not in FORCED_DECISIONS:
             raise HandrailError(400, "invalid_request", "mock_decision must be allow, request_approval or block")
+    client = client_for_run(
+        db, user_id, body.run_id, client
+    )
     out, code = service.call_tool(db, user_id, body, client, publish=hub.publish, force_decision=mock_decision)
     return JSONResponse(status_code=code, content=out.model_dump(mode="json"))
 
@@ -109,17 +213,43 @@ def _require_mock_param() -> None:
 
 
 @router.post("/baseline/tools/call", response_model=ToolCallOut)
-async def baseline_tools_call(body: ToolCallIn, user_id: str = Depends(current_user),
+async def baseline_tools_call(body: ToolCallIn, request: Request, user_id: str = Depends(gateway_user),
                               db: Session = Depends(get_session), client: Any = Depends(get_google_client)):
     """Baseline mode: no policy, by design. Reads are real; writes are only simulated (recorded in Step 26)."""
+    require_gateway_run(
+        db,
+        user_id,
+        body.run_id,
+        agent_authenticated=(
+            AGENT_KEY_HEADER in request.headers
+        ),
+    )
+
+    if AGENT_KEY_HEADER in request.headers:
+        authorized = require_authorized_run(db, user_id, body.run_id)
+
+        if authorized.status != "running":
+            raise HandrailError(
+                409, "conflict", "Run is not active"
+            )
+
     run = db.get(m.Run, body.run_id)
     if run is None or run.user_id != user_id:
         raise HandrailError(404, "not_found", "Run not found")
+    if run.status != "running":
+        raise HandrailError(
+            409, "conflict", "Run is not active"
+        )
+
     if run.mode != "baseline":
         raise HandrailError(400, "invalid_request", "This is a handrail run; use /tools/call")
     spec = get_tool(body.tool)
     if spec is None:
         raise HandrailError(400, "invalid_request", f"Unknown tool '{body.tool}'")
+    client = client_for_run(
+        db, user_id, body.run_id, client
+    )
+
     args = service._argument_map(spec, body)
     if spec.tier == "t0":
         error = check_args(spec.name, args)
@@ -159,17 +289,20 @@ async def get_proposal(proposal_id: str, user_id: str = Depends(current_user), d
 @router.post("/proposals/{proposal_id}/approve", response_model=Proposal)
 async def approve(proposal_id: str, user_id: str = Depends(current_user), db: Session = Depends(get_session),
                   client: Any = Depends(get_google_client)):
+    require_interactive_proposal(db, user_id, proposal_id)
     return approvals.approve_proposal(db, user_id, proposal_id, client, publish=hub.publish)
 
 
 @router.post("/proposals/{proposal_id}/reject", response_model=Proposal)
 async def reject(proposal_id: str, user_id: str = Depends(current_user), db: Session = Depends(get_session)):
+    require_interactive_proposal(db, user_id, proposal_id)
     return approvals.reject_proposal(db, user_id, proposal_id, publish=hub.publish)
 
 
 @router.post("/proposals/{proposal_id}/edit", response_model=Proposal)
 async def edit(proposal_id: str, body: EditIn, user_id: str = Depends(current_user),
                db: Session = Depends(get_session)):
+    require_interactive_proposal(db, user_id, proposal_id)
     return approvals.edit_proposal(db, user_id, proposal_id, body.edits, publish=hub.publish)
 
 
@@ -193,6 +326,7 @@ def _mock_conflict(db: Session, user_id: str, proposal_id: str):
 @router.post("/proposals/{proposal_id}/undo", response_model=Proposal)
 async def undo(proposal_id: str, simulate_conflict: bool = False, user_id: str = Depends(current_user),
                db: Session = Depends(get_session), client: Any = Depends(get_google_client)):
+    require_interactive_proposal(db, user_id, proposal_id)
     if simulate_conflict:
         _require_mock()
         return _mock_conflict(db, user_id, proposal_id)
@@ -202,6 +336,7 @@ async def undo(proposal_id: str, simulate_conflict: bool = False, user_id: str =
 @router.post("/runs/{run_id}/undo", response_model=UndoRunOut)
 async def undo_run(run_id: str, user_id: str = Depends(current_user), db: Session = Depends(get_session),
                    client: Any = Depends(get_google_client)):
+    require_interactive_run(db, user_id, run_id)
     return undo_service.undo_run(db, user_id, run_id, client, publish=hub.publish)
 
 
@@ -295,3 +430,34 @@ async def dev_external_edit(body: ExternalEditIn, client: Any = Depends(get_goog
     except Exception as exc:
         raise translate_error(exc) from exc
     return {"ok": True, "etag": etag}
+
+# --------------------------------------------------------- agent lifecycle
+
+from contracts.schemas import RunFinishIn, RunFinishOut
+
+
+@router.post(
+    "/runs/{run_id}/finish",
+    response_model=RunFinishOut,
+)
+async def finish_agent_run(
+    run_id: str,
+    body: RunFinishIn,
+    request: Request,
+    db: Session = Depends(get_session),
+):
+    require_agent_key(request)
+
+    user_id = agent_user(db)
+
+    require_authorized_run(
+        db, user_id, run_id
+    )
+
+    return service.finish_run(
+        db,
+        user_id,
+        run_id,
+        body.status,
+        publish=hub.publish,
+    )

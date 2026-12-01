@@ -204,3 +204,125 @@ def test_unknown_ids_return_404(api):
     assert r.status_code == 404 and r.json()["error"]["code"] == "not_found"
     r = tool(api, "run_missing", "gmail_read_message", [("message_id", "msg_001", None)])
     assert r.status_code == 404
+
+@pytest.fixture
+def lifecycle_headers(monkeypatch):
+    from backend.app.config import get_settings
+
+    monkeypatch.setattr(
+        get_settings(), "mock_mode", True
+    )
+
+    monkeypatch.setattr(
+        get_settings(),
+        "agent_service_key",
+        "lifecycle-test-key",
+    )
+
+    return {"X-Agent-Key": "lifecycle-test-key"}
+
+
+def test_finish_endpoint(api, lifecycle_headers):
+    run = new_run(api)
+
+    response = api.post(
+        f"/v1/runs/{run['run_id']}/finish",
+        headers=lifecycle_headers,
+        json={"status": "completed"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "completed"
+    assert response.json()["finished_at"]
+
+
+def test_finish_requires_agent_key(
+    api, lifecycle_headers
+):
+    run = new_run(api)
+
+    response = api.post(
+        f"/v1/runs/{run['run_id']}/finish",
+        json={"status": "completed"},
+    )
+
+    assert response.status_code == 401
+
+
+def test_finish_rejects_wrong_key(
+    api, lifecycle_headers
+):
+    run = new_run(api)
+
+    response = api.post(
+        f"/v1/runs/{run['run_id']}/finish",
+        headers={"X-Agent-Key": "wrong-key"},
+        json={"status": "completed"},
+    )
+
+    assert response.status_code == 401
+
+
+def test_finish_rejects_invalid_status(
+    api, lifecycle_headers
+):
+    run = new_run(api)
+
+    response = api.post(
+        f"/v1/runs/{run['run_id']}/finish",
+        headers=lifecycle_headers,
+        json={"status": "running"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_finished_run_rejects_tools(
+    api, lifecycle_headers
+):
+    run = new_run(api)
+
+    response = api.post(
+        f"/v1/runs/{run['run_id']}/finish",
+        headers=lifecycle_headers,
+        json={"status": "completed"},
+    )
+
+    assert response.status_code == 200
+
+    result = tool(
+        api,
+        run["run_id"],
+        "gmail_read_message",
+        [("message_id", "msg_001", None)],
+    )
+
+    assert result.status_code == 409
+
+
+def test_finished_baseline_rejects_tools(
+    api, lifecycle_headers
+):
+    run = new_run(api, mode="baseline")
+
+    response = api.post(
+        f"/v1/runs/{run['run_id']}/finish",
+        headers=lifecycle_headers,
+        json={"status": "completed"},
+    )
+
+    assert response.status_code == 200
+
+    result = api.post(
+        "/v1/baseline/tools/call",
+        json={
+            "run_id": run["run_id"],
+            "tool": "gmail_read_message",
+            "arguments": [{
+                "name": "message_id",
+                "value": "msg_001",
+            }],
+        },
+    )
+
+    assert result.status_code == 409

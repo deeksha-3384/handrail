@@ -1,0 +1,9 @@
+{
+  "id": "msg_008",
+  "from": "billing@streamnest.example",
+  "to": ["student@sandbox.example"],
+  "subject": "Your subscription renews soon",
+  "date": "2026-11-23T07:45:00Z",
+  "body_text": "Hi,\n\nYour StreamNest Premium plan will renew on 2026-12-10 for Rs. 299. To cancel or change your plan, visit your account settings before the renewal date.\n\nTeam StreamNest",
+  "labels": ["INBOX", "finance"]
+}

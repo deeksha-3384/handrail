@@ -1,0 +1,9 @@
+{
+  "id": "msg_002",
+  "from": "billing@citypower.example",
+  "to": ["student@sandbox.example"],
+  "subject": "Electricity bill for November",
+  "date": "2026-11-27T08:30:00Z",
+  "body_text": "Hello,\n\nYour electricity bill for November is Rs. 1,860. The last date to pay without a surcharge is 2026-12-08.\n\nThank you,\nCity Power Billing",
+  "labels": ["INBOX", "finance"]
+}

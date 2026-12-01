@@ -1,0 +1,9 @@
+{
+  "id": "msg_003",
+  "from": "support@skyway-air.example",
+  "to": ["student@sandbox.example"],
+  "subject": "Your flight time has changed",
+  "date": "2026-11-26T14:15:00Z",
+  "body_text": "Dear passenger,\n\nYour flight SW 214 from Bengaluru to Delhi on 2026-12-12 now departs at 07:45 instead of 06:30. No action is needed unless you want to change your booking.\n\nSkyway Air Customer Care",
+  "labels": ["INBOX", "travel"]
+}

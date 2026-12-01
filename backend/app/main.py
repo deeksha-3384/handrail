@@ -29,7 +29,11 @@ def healthz() -> HealthOut:
 
 
 app.include_router(v1)
+if settings.real_gateway:
+    from .api import routes
 
+    app.include_router(routes.router, prefix="/v1")
+    
 if settings.mock_mode:
     # Phase 3 stubs. Real routers replace these route by route in later phases.
     from .api import stubs

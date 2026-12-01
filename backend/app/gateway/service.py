@@ -17,7 +17,7 @@ from ..db.models import utcnow
 from ..errors import HandrailError
 from ..execution.executor import ExecOutcome, as_list, check_args, execute_read, execute_write, translate_error
 from ..ids import new_id
-from ..policy.engine import evaluate
+from ..policy.engine import PolicyDecision, evaluate
 from ..provenance.engine import SourceInfo, SourceRegistry, resolve_arguments
 from ..provenance.snippets import BodyCache
 from ..tools import ToolSpec, get_tool
@@ -154,8 +154,11 @@ def _argument_map(spec: ToolSpec, body: ToolCallIn) -> dict[str, Any]:
     return args
 
 
+_FORCED_RULE = {"allow": "R-DATA-TAINTED", "request_approval": "R-SINK-UNKNOWN", "block": "R-SINK-TAINTED-SEND"}
+
+
 def call_tool(db: Session, user_id: str, body: ToolCallIn, client: Any, *, bodies: BodyCache = BODY_CACHE,
-              publish: Publish = _noop) -> tuple[ToolCallOut, int]:
+            publish: Publish = _noop, force_decision: str | None = None) -> tuple[ToolCallOut, int]:
     """Returns (response body, HTTP status). Raises HandrailError for invalid calls."""
     run = db.get(m.Run, body.run_id)
     if run is None or run.user_id != user_id:
@@ -172,6 +175,12 @@ def call_tool(db: Session, user_id: str, body: ToolCallIn, client: Any, *, bodie
     user = db.get(m.User, user_id)
     decision = evaluate(spec, resolved, rails=load_rails(db, user_id), tool_quarantined=is_quarantined(db, spec.name),
                         kill_switch=bool(user and user.kill_switch))
+    
+    if force_decision is not None and spec.tier != "t0":  # MOCK_MODE test helper only; the route guards it
+        if force_decision not in _FORCED_RULE:
+            raise HandrailError(400, "invalid_request", "mock_decision must be allow, request_approval or block")
+        decision = PolicyDecision(force_decision, _FORCED_RULE[force_decision],
+                                  f"[MOCK] Forced decision '{force_decision}' for testing; the real policy was bypassed.")
 
     if spec.tier == "t0":
         return _run_read(db, run, spec, args, decision, client, bodies, publish)

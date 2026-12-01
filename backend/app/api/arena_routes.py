@@ -197,3 +197,64 @@ async def fuzz_sandbox(
         user_id,
         attack_id,
     )
+
+
+# --------------------------------------------------------- canonical evaluation
+
+import asyncio
+from ..arena.dataset_runner import execute_dataset
+from ..arena.dataset_report import summarize_dataset
+
+_dataset_lock = asyncio.Lock()
+
+
+@router.post("/arena/dataset/evaluate")
+async def evaluate_dataset_suite(
+    request: Request,
+    limit: int = 50,
+    user_id: str = Depends(current_user),
+):
+    if not get_settings().mock_mode:
+        raise HandrailError(
+            403,
+            "policy_blocked",
+            "Dataset evaluation requires mock mode",
+        )
+
+    if (
+        request.client is None
+        or request.client.host not in (
+            "127.0.0.1",
+            "::1",
+        )
+    ):
+        raise HandrailError(
+            403,
+            "policy_blocked",
+            "Dataset evaluation is local-only",
+        )
+
+    if not 1 <= limit <= 50:
+        raise HandrailError(
+            400,
+            "invalid_request",
+            "Limit must be between 1 and 50",
+        )
+
+    if _dataset_lock.locked():
+        raise HandrailError(
+            409,
+            "conflict",
+            "Dataset evaluation already running",
+        )
+
+    async with _dataset_lock:
+        rows = await execute_dataset(
+            user_id,
+            limit=limit,
+        )
+
+        return {
+            "summary": summarize_dataset(rows),
+            "results": rows,
+        }

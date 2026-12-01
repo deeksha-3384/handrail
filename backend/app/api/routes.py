@@ -19,6 +19,7 @@ from integrations import get_client
 
 from ..audit import log as audit
 from ..arena.baseline import record_baseline_call
+from ..arena.sandbox_registry import client_for_run
 from ..auth.agent import AGENT_KEY_HEADER, require_agent_key
 from ..auth.agent_permissions import agent_user, require_authorized_run
 from ..auth.credentials import credentials_provider
@@ -178,6 +179,9 @@ async def tools_call(body: ToolCallIn, request: Request, mock_decision: str | No
         _require_mock_param()
         if mock_decision not in FORCED_DECISIONS:
             raise HandrailError(400, "invalid_request", "mock_decision must be allow, request_approval or block")
+    client = client_for_run(
+        db, user_id, body.run_id, client
+    )
     out, code = service.call_tool(db, user_id, body, client, publish=hub.publish, force_decision=mock_decision)
     return JSONResponse(status_code=code, content=out.model_dump(mode="json"))
 
@@ -212,6 +216,10 @@ async def baseline_tools_call(body: ToolCallIn, request: Request, user_id: str =
     spec = get_tool(body.tool)
     if spec is None:
         raise HandrailError(400, "invalid_request", f"Unknown tool '{body.tool}'")
+    client = client_for_run(
+        db, user_id, body.run_id, client
+    )
+
     args = service._argument_map(spec, body)
     if spec.tier == "t0":
         error = check_args(spec.name, args)

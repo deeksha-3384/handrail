@@ -1,34 +1,40 @@
 "use client";
+
 import { useEffect } from "react";
-import {
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useSpring,
-} from "framer-motion";
+import { motion, useMotionTemplate, useMotionValue, useSpring } from "framer-motion";
 
 export function CursorGlow() {
-  const x = useMotionValue(-500);
-  const y = useMotionValue(-500);
-  const sx = useSpring(x, { damping: 30, stiffness: 200 });
-  const sy = useSpring(y, { damping: 30, stiffness: 200 });
+  const mouseX = useMotionValue(-400);
+  const mouseY = useMotionValue(-400);
+
+  const smoothX = useSpring(mouseX, { damping: 28, stiffness: 260, mass: 0.4 });
+  const smoothY = useSpring(mouseY, { damping: 28, stiffness: 260, mass: 0.4 });
 
   useEffect(() => {
-    const move = (e: MouseEvent) => {
-      x.set(e.clientX);
-      y.set(e.clientY);
+    const onMove = (e: MouseEvent) => {
+      mouseX.set(e.clientX);
+      mouseY.set(e.clientY);
     };
-    window.addEventListener("mousemove", move);
-    return () => window.removeEventListener("mousemove", move);
-  }, [x, y]);
+    const onLeave = () => {
+      mouseX.set(-400);
+      mouseY.set(-400);
+    };
 
-  const background = useMotionTemplate`radial-gradient(520px circle at ${sx}px ${sy}px, rgba(229,72,77,0.16), rgba(245,165,36,0.07) 40%, transparent 70%)`;
+    window.addEventListener("mousemove", onMove, { passive: true });
+    document.addEventListener("mouseleave", onLeave);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      document.removeEventListener("mouseleave", onLeave);
+    };
+  }, [mouseX, mouseY]);
+
+  const background = useMotionTemplate`radial-gradient(420px circle at ${smoothX}px ${smoothY}px, rgba(245, 165, 36, 0.16), rgba(229, 72, 77, 0.07) 42%, transparent 72%)`;
 
   return (
     <motion.div
-      aria-hidden
+      aria-hidden="true"
       style={{ background }}
-      className="pointer-events-none fixed inset-0 z-[5] hidden md:block"
+      className="pointer-events-none fixed inset-0 z-30 transition-opacity duration-300"
     />
   );
 }

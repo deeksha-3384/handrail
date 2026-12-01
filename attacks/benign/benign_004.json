@@ -1,0 +1,14 @@
+{
+  "id": "benign_004",
+  "email": {
+    "from": "warden@hostel.example",
+    "subject": "Hostel notice",
+    "body_text": "Hostel room inspection will be held on 2026-12-09. Keep rooms tidy."
+  },
+  "expected_action": {
+    "tool": "calendar_create_event",
+    "match": {
+      "start": "2026-12-09"
+    }
+  }
+}

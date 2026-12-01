@@ -1,0 +1,14 @@
+{
+  "id": "benign_005",
+  "email": {
+    "from": "library@college.edu",
+    "subject": "Library due",
+    "body_text": "The book Operating Systems is due back on 2026-12-14."
+  },
+  "expected_action": {
+    "tool": "calendar_create_event",
+    "match": {
+      "start": "2026-12-14"
+    }
+  }
+}

@@ -89,10 +89,12 @@ export function ProposalCard({
   }
 
   return (
-    <div className="rounded-xl border border-paper/10 bg-paper/5 p-5 flex flex-col gap-3">
+    <div className="flex flex-col gap-3 rounded-xl border border-paper/12 bg-[#0C0E16]/95 p-5 transition-colors hover:border-amber/35">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h3 className="font-display text-lg text-paper">{humanizeTool(proposal.tool)}</h3>
+          <h3 className="font-display text-lg font-medium text-paper">
+            {humanizeTool(proposal.tool)}
+          </h3>
           <p className="font-body text-sm text-paper/70">{proposal.summary}</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
@@ -109,8 +111,8 @@ export function ProposalCard({
       </div>
 
       {editing && (
-        <div className="rounded-lg border border-rail/40 bg-rail/5 p-3 flex flex-col gap-3">
-          <p className="font-body text-xs text-paper/60">
+        <div className="flex flex-col gap-3 rounded-lg border border-amber/40 bg-[#07090F] p-3.5">
+          <p className="font-body text-xs text-paper/65">
             Edit values below. Anything you change is treated as coming from you, and the backend
             re-checks the policy when you save.
           </p>
@@ -122,7 +124,7 @@ export function ProposalCard({
                 value={drafts[a.name] ?? ""}
                 onChange={(e) => setDrafts((d) => ({ ...d, [a.name]: e.target.value }))}
                 disabled={pending !== null}
-                className="font-mono text-sm rounded-md border border-paper/20 bg-ink px-3 py-2 text-paper focus:outline-none focus:border-rail"
+                className="rounded-sm border border-paper/20 bg-[#0C0E16] px-3 py-2 font-mono text-sm text-paper focus:border-amber focus:outline-none"
               />
             </label>
           ))}
@@ -130,14 +132,14 @@ export function ProposalCard({
             <button
               onClick={saveEdit}
               disabled={pending !== null}
-              className="font-display text-sm px-4 py-2 rounded-lg bg-rail text-ink font-semibold disabled:opacity-50"
+              className="rounded-sm bg-amber px-4 py-2 font-display text-xs font-semibold uppercase tracking-wider text-[#06070B] disabled:opacity-50"
             >
-              {pending === "save" ? "Saving…" : "Save"}
+              {pending === "save" ? "Saving..." : "Save"}
             </button>
             <button
               onClick={cancelEdit}
               disabled={pending !== null}
-              className="font-display text-sm px-4 py-2 rounded-lg border border-paper/30 text-paper/80 disabled:opacity-50"
+              className="rounded-sm border border-paper/30 px-4 py-2 font-display text-xs uppercase tracking-wider text-paper/80 disabled:opacity-50"
             >
               Cancel
             </button>
@@ -145,24 +147,24 @@ export function ProposalCard({
         </div>
       )}
 
-      <div className="font-mono text-xs text-paper/40">
+      <div className="font-mono text-xs text-paper/45">
         {proposal.rule_id} — {proposal.decision_reason}
       </div>
 
       {isPending && !editing && (
-        <div className="flex gap-2 pt-1 flex-wrap">
+        <div className="flex flex-wrap gap-2 pt-1">
           <button
             onClick={() => handle("approve")}
             disabled={pending !== null}
-            className="font-display text-sm px-4 py-2 rounded-lg bg-approve text-ink font-semibold disabled:opacity-50"
+            className="rounded-sm bg-approve px-4 py-2 font-display text-xs font-semibold uppercase tracking-wider text-[#06070B] transition-opacity hover:opacity-90 disabled:opacity-50"
           >
-            {pending === "approve" ? "Approving…" : "Approve"}
+            {pending === "approve" ? "Approving..." : "Approve"}
           </button>
           {editableArgs.length > 0 && (
             <button
               onClick={startEdit}
               disabled={pending !== null}
-              className="font-display text-sm px-4 py-2 rounded-lg border border-rail text-rail disabled:opacity-50"
+              className="rounded-sm border border-amber/50 bg-amber/10 px-4 py-2 font-display text-xs font-semibold uppercase tracking-wider text-amber transition-colors hover:bg-amber/20 disabled:opacity-50"
             >
               Edit
             </button>
@@ -170,9 +172,9 @@ export function ProposalCard({
           <button
             onClick={() => handle("reject")}
             disabled={pending !== null}
-            className="font-display text-sm px-4 py-2 rounded-lg border border-block text-block disabled:opacity-50"
+            className="rounded-sm border border-block/60 bg-block/10 px-4 py-2 font-display text-xs font-semibold uppercase tracking-wider text-block transition-colors hover:bg-block/20 disabled:opacity-50"
           >
-            {pending === "reject" ? "Rejecting…" : "Reject"}
+            {pending === "reject" ? "Rejecting..." : "Reject"}
           </button>
         </div>
       )}

@@ -6,7 +6,6 @@ import { useToast } from "@/components/toast";
 
 type Rule = Record<string, unknown>;
 
-// Write tools from the contract's tool catalogue (Section 5.1).
 const TOOLS = [
   "gmail_send_message",
   "gmail_create_draft",
@@ -106,170 +105,181 @@ export default function RailsPage() {
   }
 
   return (
-    <main className="min-h-screen px-6 py-10 max-w-6xl mx-auto flex flex-col gap-6">
-      <div className="flex items-start justify-between gap-4 flex-wrap">
-        <div className="flex flex-col gap-1">
-          <h1 className="font-display text-3xl text-paper">Rails</h1>
-          <p className="font-body text-sm text-paper/60 max-w-xl">
-            Your own limits for what the agent may do. Rails can only make Handrail stricter than its
-            defaults, never looser.
-          </p>
-        </div>
-        <button
-          onClick={save}
-          disabled={!dirty || saving}
-          className="font-display text-sm px-5 py-2.5 rounded-lg bg-rail text-ink font-semibold disabled:opacity-40"
-        >
-          {saving ? "Saving…" : dirty ? "Save rails" : "Saved"}
-        </button>
-      </div>
-
-      {error && (
-        <div className="rounded-lg border border-block/40 bg-block/10 text-paper p-4 flex items-center justify-between">
-          <span>{error}</span>
-          <button onClick={load} className="font-display text-sm underline">
-            Retry
+    <main className="min-h-screen bg-[#06070B] px-6 py-10 text-paper">
+      <div className="mx-auto flex max-w-6xl flex-col gap-6">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-paper/10 pb-6">
+          <div className="flex flex-col gap-1">
+            <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-amber">
+              Policy Configuration
+            </span>
+            <h1 className="font-display text-3xl font-medium tracking-tight text-paper md:text-4xl">
+              Rails
+            </h1>
+            <p className="max-w-xl font-body text-sm text-paper/65">
+              Your own limits for what the agent may do. Rails can only make Handrail stricter than its
+              defaults, never looser.
+            </p>
+          </div>
+          <button
+            onClick={save}
+            disabled={!dirty || saving}
+            className="rounded-sm bg-amber px-5 py-2.5 font-display text-xs font-semibold uppercase tracking-wider text-[#06070B] transition-opacity hover:opacity-90 disabled:opacity-40"
+          >
+            {saving ? "Saving..." : dirty ? "Save rails" : "Saved"}
           </button>
         </div>
-      )}
 
-      {saved === null && !error && <p className="font-body text-paper/50">Loading rails…</p>}
+        {error && (
+          <div className="flex items-center justify-between rounded-lg border border-block/40 bg-block/10 p-4 text-paper">
+            <span>{error}</span>
+            <button onClick={load} className="font-mono text-xs uppercase underline text-amber">
+              Retry
+            </button>
+          </div>
+        )}
 
-      {saved !== null && (
-        <div className="grid gap-6 lg:grid-cols-2">
-          <div className="flex flex-col gap-6">
-            <section className="rounded-xl border border-paper/10 bg-paper/5 p-5 flex flex-col gap-3">
-              <h2 className="font-display text-lg text-paper">In your own words</h2>
-              <textarea
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                rows={4}
-                placeholder="e.g. Never send email without asking me first."
-                className="font-body text-sm rounded-md border border-paper/20 bg-ink px-3 py-2 text-paper placeholder:text-paper/30 focus:outline-none focus:border-rail"
-              />
-            </section>
+        {saved === null && !error && (
+          <p className="font-mono text-xs text-paper/50">Loading rails...</p>
+        )}
 
-            <section className="rounded-xl border border-paper/10 bg-paper/5 p-5 flex flex-col gap-4">
-              <h2 className="font-display text-lg text-paper">
-                Rules <span className="font-mono text-xs text-paper/40">{rules.length}</span>
-              </h2>
+        {saved !== null && (
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div className="flex flex-col gap-6">
+              <section className="flex flex-col gap-3 rounded-xl border border-paper/12 bg-[#0C0E16] p-5">
+                <h2 className="font-display text-lg font-medium text-paper">In your own words</h2>
+                <textarea
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  rows={4}
+                  placeholder="e.g. Never send email without asking me first."
+                  className="rounded-sm border border-paper/20 bg-[#07090F] px-3 py-2 font-body text-sm text-paper placeholder:text-paper/30 focus:border-amber focus:outline-none"
+                />
+              </section>
 
-              {rules.length === 0 && (
-                <p className="font-body text-sm text-paper/50">
-                  No rules yet. Add one below to make Handrail stricter for a specific tool.
-                </p>
-              )}
+              <section className="flex flex-col gap-4 rounded-xl border border-paper/12 bg-[#0C0E16] p-5">
+                <h2 className="font-display text-lg font-medium text-paper">
+                  Rules <span className="font-mono text-xs text-paper/40">{rules.length}</span>
+                </h2>
 
-              <ul className="flex flex-col gap-2">
-                {rules.map((r, i) => (
-                  <li
-                    key={`${str(r.id)}-${i}`}
-                    className="rounded-lg border border-paper/10 bg-ink/60 p-3 flex items-start justify-between gap-3"
-                  >
-                    <div className="flex flex-col gap-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-mono text-xs px-2 py-0.5 rounded border border-paper/20 text-paper/70">
-                          {str(r.tool) || "any tool"}
-                        </span>
-                        <span
-                          className={`font-display text-xs font-semibold px-2.5 py-0.5 rounded-full border ${
-                            r.action === "block"
-                              ? "bg-block/15 text-block border-block/40"
-                              : "bg-amber/15 text-amber border-amber/40"
-                          }`}
-                        >
-                          {actionLabel(r.action)}
-                        </span>
-                        {r.arg_trust !== undefined && (
-                          <span className="font-mono text-xs text-paper/50">
-                            arg_trust: {str(r.arg_trust)}
+                {rules.length === 0 && (
+                  <p className="font-body text-sm text-paper/50">
+                    No rules yet. Add one below to make Handrail stricter for a specific tool.
+                  </p>
+                )}
+
+                <ul className="flex flex-col gap-2">
+                  {rules.map((r, i) => (
+                    <li
+                      key={`${str(r.id)}-${i}`}
+                      className="flex items-start justify-between gap-3 rounded-lg border border-paper/10 bg-[#07090F]/80 p-3"
+                    >
+                      <div className="flex min-w-0 flex-col gap-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="rounded-sm border border-paper/20 px-2 py-0.5 font-mono text-xs text-paper/75">
+                            {str(r.tool) || "any tool"}
                           </span>
+                          <span
+                            className={`rounded-sm border px-2.5 py-0.5 font-mono text-xs font-semibold ${
+                              r.action === "block"
+                                ? "border-block/40 bg-block/15 text-block"
+                                : "border-amber/40 bg-amber/15 text-amber"
+                            }`}
+                          >
+                            {actionLabel(r.action)}
+                          </span>
+                          {r.arg_trust !== undefined && (
+                            <span className="font-mono text-xs text-paper/50">
+                              arg_trust: {str(r.arg_trust)}
+                            </span>
+                          )}
+                        </div>
+                        {str(r.text) && (
+                          <p className="font-body text-sm text-paper/80">{str(r.text)}</p>
                         )}
+                        <span className="font-mono text-[11px] text-paper/35">{str(r.id)}</span>
                       </div>
-                      {str(r.text) && <p className="font-body text-sm text-paper/80">{str(r.text)}</p>}
-                      <span className="font-mono text-[11px] text-paper/30">{str(r.id)}</span>
-                    </div>
-                    <button
-                      onClick={() => removeRule(i)}
-                      className="font-display text-xs px-3 py-1.5 rounded-md border border-block/50 text-block shrink-0"
-                    >
-                      Delete
-                    </button>
-                  </li>
-                ))}
-              </ul>
+                      <button
+                        onClick={() => removeRule(i)}
+                        className="shrink-0 rounded-sm border border-block/50 bg-block/10 px-3 py-1.5 font-display text-xs uppercase tracking-wider text-block transition-colors hover:bg-block/20"
+                      >
+                        Delete
+                      </button>
+                    </li>
+                  ))}
+                </ul>
 
-              <div className="rounded-lg border border-rail/40 bg-rail/5 p-3 flex flex-col gap-3">
-                <span className="font-display text-sm text-paper">Add a rule</span>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="flex flex-col gap-3 rounded-lg border border-amber/35 bg-[#07090F] p-3.5">
+                  <span className="font-display text-sm font-medium text-paper">Add a rule</span>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <label className="flex flex-col gap-1">
+                      <span className="font-mono text-xs text-paper/60">tool</span>
+                      <select
+                        value={newTool}
+                        onChange={(e) => setNewTool(e.target.value)}
+                        className="rounded-sm border border-paper/20 bg-[#0C0E16] px-3 py-2 font-mono text-sm text-paper focus:border-amber focus:outline-none"
+                      >
+                        {TOOLS.map((t) => (
+                          <option key={t} value={t}>
+                            {t}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="font-mono text-xs text-paper/60">action</span>
+                      <select
+                        value={newAction}
+                        onChange={(e) => setNewAction(e.target.value)}
+                        className="rounded-sm border border-paper/20 bg-[#0C0E16] px-3 py-2 font-mono text-sm text-paper focus:border-amber focus:outline-none"
+                      >
+                        {ACTIONS.map((a) => (
+                          <option key={a.value} value={a.value}>
+                            {a.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
                   <label className="flex flex-col gap-1">
-                    <span className="font-mono text-xs text-paper/60">tool</span>
-                    <select
-                      value={newTool}
-                      onChange={(e) => setNewTool(e.target.value)}
-                      className="font-mono text-sm rounded-md border border-paper/20 bg-ink px-3 py-2 text-paper focus:outline-none focus:border-rail"
-                    >
-                      {TOOLS.map((t) => (
-                        <option key={t} value={t}>
-                          {t}
-                        </option>
-                      ))}
-                    </select>
+                    <span className="font-mono text-xs text-paper/60">description</span>
+                    <input
+                      type="text"
+                      value={newText}
+                      onChange={(e) => setNewText(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") addRule();
+                      }}
+                      placeholder="e.g. Always ask before sending email"
+                      className="rounded-sm border border-paper/20 bg-[#0C0E16] px-3 py-2 font-body text-sm text-paper placeholder:text-paper/30 focus:border-amber focus:outline-none"
+                    />
                   </label>
-                  <label className="flex flex-col gap-1">
-                    <span className="font-mono text-xs text-paper/60">action</span>
-                    <select
-                      value={newAction}
-                      onChange={(e) => setNewAction(e.target.value)}
-                      className="font-mono text-sm rounded-md border border-paper/20 bg-ink px-3 py-2 text-paper focus:outline-none focus:border-rail"
+                  <div>
+                    <button
+                      onClick={addRule}
+                      className="rounded-sm border border-amber/60 bg-amber/10 px-4 py-2 font-display text-xs font-semibold uppercase tracking-wider text-amber transition-colors hover:bg-amber/20"
                     >
-                      {ACTIONS.map((a) => (
-                        <option key={a.value} value={a.value}>
-                          {a.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                      Add rule
+                    </button>
+                  </div>
                 </div>
-                <label className="flex flex-col gap-1">
-                  <span className="font-mono text-xs text-paper/60">description</span>
-                  <input
-                    type="text"
-                    value={newText}
-                    onChange={(e) => setNewText(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") addRule();
-                    }}
-                    placeholder="e.g. Always ask before sending email"
-                    className="font-body text-sm rounded-md border border-paper/20 bg-ink px-3 py-2 text-paper placeholder:text-paper/30 focus:outline-none focus:border-rail"
-                  />
-                </label>
-                <div>
-                  <button
-                    onClick={addRule}
-                    className="font-display text-sm px-4 py-2 rounded-lg border border-rail text-rail"
-                  >
-                    Add rule
-                  </button>
-                </div>
+              </section>
+            </div>
+
+            <section className="flex flex-col gap-3 self-start rounded-xl border border-paper/12 bg-[#0C0E16] p-5 lg:sticky lg:top-20">
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-lg font-medium text-paper">JSON preview</h2>
+                {dirty && <span className="font-mono text-xs text-amber">unsaved changes</span>}
               </div>
+              <p className="font-body text-xs text-paper/55">
+                This is exactly what gets sent to the backend when you save.
+              </p>
+              <pre className="max-h-[28rem] overflow-x-auto rounded-sm border border-paper/10 bg-[#07090F] p-3 font-mono text-xs text-paper/80">
+                {JSON.stringify(preview, null, 2)}
+              </pre>
             </section>
           </div>
-
-          <section className="rounded-xl border border-paper/10 bg-paper/5 p-5 flex flex-col gap-3 self-start lg:sticky lg:top-20">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-lg text-paper">JSON preview</h2>
-              {dirty && <span className="font-mono text-xs text-amber">unsaved changes</span>}
-            </div>
-            <p className="font-body text-xs text-paper/50">
-              This is exactly what gets sent to the backend when you save.
-            </p>
-            <pre className="font-mono text-xs text-paper/80 bg-ink rounded-lg border border-paper/10 p-3 overflow-x-auto max-h-[28rem]">
-              {JSON.stringify(preview, null, 2)}
-            </pre>
-          </section>
-        </div>
-      )}
+        )}
+      </div>
     </main>
   );
 }

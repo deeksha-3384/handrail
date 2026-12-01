@@ -5,10 +5,10 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getHealth } from "@/lib/api-client";
 
-// Add a link here only when its page exists.
 const LINKS: { href: string; label: string }[] = [
   { href: "/proposals", label: "Proposals" },
   { href: "/rails", label: "Rails" },
+  { href: "/boundary", label: "Boundary" },
 ];
 
 type Health = "checking" | "live" | "mock" | "down";
@@ -38,9 +38,9 @@ function useBackendHealth(): Health {
 }
 
 const HEALTH_UI: Record<Health, { dot: string; label: string }> = {
-  checking: { dot: "bg-paper/30", label: "Checking…" },
+  checking: { dot: "bg-paper/30", label: "Checking..." },
   live: { dot: "bg-approve", label: "Backend live" },
-  mock: { dot: "bg-approve", label: "Backend live · mock mode" },
+  mock: { dot: "bg-amber", label: "Backend live · mock mode" },
   down: { dot: "bg-block", label: "Backend unreachable" },
 };
 
@@ -53,12 +53,14 @@ export function Nav() {
   const ui = HEALTH_UI[health];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-paper/10 bg-ink/80 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-paper/10 bg-[#06070B]/85 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-6">
         <div className="flex items-center gap-8">
-          <Link href="/" className="flex items-center gap-2">
-            <Image src="/images/logo.png" alt="Handrail" width={28} height={28} priority />
-            <span className="font-display text-lg font-semibold text-paper">Handrail</span>
+          <Link href="/" className="flex items-center gap-2.5">
+            <Image src="/images/logo.png" alt="Handrail" width={26} height={26} priority />
+            <span className="font-display text-base font-semibold tracking-tight text-paper">
+              Handrail
+            </span>
           </Link>
           <nav className="flex items-center gap-1">
             {LINKS.map((l) => {
@@ -67,10 +69,10 @@ export function Nav() {
                 <Link
                   key={l.href}
                   href={l.href}
-                  className={`font-body text-sm px-3 py-1.5 rounded-md transition-colors ${
+                  className={`rounded-sm px-3 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors ${
                     active
-                      ? "bg-paper/10 text-paper"
-                      : "text-paper/60 hover:text-paper hover:bg-paper/5"
+                      ? "border border-amber/40 bg-amber/10 text-amber"
+                      : "text-paper/60 hover:bg-paper/5 hover:text-paper"
                   }`}
                 >
                   {l.label}
@@ -80,7 +82,7 @@ export function Nav() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2 font-mono text-xs text-paper/60">
+        <div className="flex items-center gap-2 rounded-sm border border-paper/10 bg-[#0C0E16] px-2.5 py-1 font-mono text-[11px] text-paper/65">
           <span className={`inline-block h-2 w-2 rounded-full ${ui.dot}`} />
           <span className="hidden sm:inline">{ui.label}</span>
         </div>

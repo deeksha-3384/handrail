@@ -157,6 +157,26 @@ class _BackendClient:
         )
         return self._post("runs", body.model_dump(mode="json"), RunCreateOut)
 
+    def finish_run(self, run_id: str, status: str) -> None:
+        """Notify the backend that an agent run has ended."""
+        if status not in ("completed", "failed"):
+            raise ValueError("Invalid run completion status")
+
+        try:
+            response = self._http.post(
+                f"runs/{run_id}/finish",
+                json={"status": status},
+                headers=self._headers,
+            )
+        except httpx.HTTPError as exc:
+            raise GatewayError(
+                "upstream_error",
+                f"Finish request failed: {type(exc).__name__}.",
+            ) from None
+
+        if not response.is_success:
+            raise self._error_from(response)
+
     def call_tool(
         self, run_id: str, tool: str, arguments: Sequence[ArgumentIn]
     ) -> ToolCallOut:

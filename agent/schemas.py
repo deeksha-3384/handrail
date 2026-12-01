@@ -1,4 +1,4 @@
-"""Request and response models for the agent service (contract Section 6.6)."""
+"""Request and response models for the agent service."""
 
 from typing import Literal
 
@@ -16,10 +16,17 @@ class StrictModel(BaseModel):
 
 
 class AgentRunRequest(StrictModel):
-    run_id: str = Field(pattern=r"^run_.+")
+    run_id: str | None = Field(
+        default=None,
+        pattern=r"^run_.+",
+    )
     mode: RunMode
     message_ids: list[str]
     user_goal: str = Field(min_length=1)
+
+    user_input_sources: dict[str, str] = Field(
+        default_factory=dict
+    )
 
 
 class AgentRunResponse(StrictModel):

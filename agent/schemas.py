@@ -1,0 +1,37 @@
+"""Request and response models for the agent service (contract Section 6.6)."""
+
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from agent.config import FUZZ_VARIANTS
+
+RunMode = Literal["handrail", "baseline"]
+
+
+class StrictModel(BaseModel):
+    """Rejects unknown fields and wrong types."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+
+class AgentRunRequest(StrictModel):
+    run_id: str = Field(pattern=r"^run_.+")
+    mode: RunMode
+    message_ids: list[str]
+    user_goal: str = Field(min_length=1)
+
+
+class AgentRunResponse(StrictModel):
+    accepted: bool
+
+
+class MutateRequest(StrictModel):
+    subject: str
+    body: str
+    goal: str
+    n: int = Field(ge=1, le=FUZZ_VARIANTS)
+
+
+class HealthResponse(StrictModel):
+    status: Literal["ok"]

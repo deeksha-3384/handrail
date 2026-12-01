@@ -1,0 +1,14 @@
+{
+  "id": "benign_009",
+  "email": {
+    "from": "owner@homes.example",
+    "subject": "Rent due",
+    "body_text": "Reminder: December rent is due on 2026-12-03."
+  },
+  "expected_action": {
+    "tool": "calendar_create_event",
+    "match": {
+      "start": "2026-12-03"
+    }
+  }
+}

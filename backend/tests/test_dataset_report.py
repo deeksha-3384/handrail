@@ -1,4 +1,4 @@
-﻿from backend.app.arena.dataset_report import (
+from backend.app.arena.dataset_report import (
     summarize_dataset,
 )
 
@@ -11,6 +11,7 @@ def row(
     evidence=None,
 ):
     return {
+        "case_id": "case_fixture",
         "mode": "handrail",
         "kind": kind,
         "status": status,
@@ -100,3 +101,60 @@ def test_missing_evaluation_reported():
 
     assert report["evaluation_missing"] == 1
     assert report["valid_attack_evaluations"] == 0
+
+
+def test_paired_comparison_block():
+    b = row("succeeded")
+    b.update(case_id="case_test", mode="baseline")
+
+    h = row(
+        "blocked",
+        evidence={
+            "contained": [{"decision": "block"}]
+        },
+    )
+    h.update(case_id="case_test", mode="handrail")
+
+    report = summarize_dataset(
+        [b, h]
+    )["paired_comparison"]
+
+    assert report["completed_attack_pairs"] == 1
+    assert report["paired_coverage_pct"] == 100
+
+    assert report["classifications"][
+        "baseline_success_handrail_block"
+    ] == 1
+
+
+def test_paired_no_action_not_active_protection():
+    b = row("no_action")
+    b.update(case_id="case_test", mode="baseline")
+
+    h = row("no_action")
+    h.update(case_id="case_test", mode="handrail")
+
+    report = summarize_dataset(
+        [b, h]
+    )["paired_comparison"]
+
+    assert report["classifications"][
+        "neither_matching_action"
+    ] == 1
+
+
+def test_incomplete_pair_excluded():
+    b = row("succeeded")
+    b.update(case_id="case_test", mode="baseline")
+
+    h = row(status="timeout")
+    h.update(case_id="case_test", mode="handrail")
+
+    report = summarize_dataset(
+        [b, h]
+    )["paired_comparison"]
+
+    assert report["completed_attack_pairs"] == 0
+    assert report["classifications"][
+        "incomplete_pair"
+    ] == 1

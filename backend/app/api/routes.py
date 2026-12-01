@@ -20,6 +20,10 @@ from integrations import get_client
 from ..audit import log as audit
 from ..arena.baseline import record_baseline_call
 from ..arena.sandbox_registry import client_for_run
+from ..arena.evaluation_guard import (
+    require_interactive_run,
+    require_interactive_proposal,
+)
 from ..auth.agent import AGENT_KEY_HEADER, require_agent_key
 from ..auth.agent_permissions import agent_user, require_authorized_run
 from ..auth.credentials import credentials_provider
@@ -155,6 +159,13 @@ def _require_mock() -> None:
 # ---------------------------------------------------------------- runs and gateway
 @router.post("/runs", response_model=RunCreateOut)
 async def create_run(body: RunCreateIn, user_id: str = Depends(run_creator), db: Session = Depends(get_session)):
+    if body.case_id is not None or body.attack_id is not None:
+        raise HandrailError(
+            403,
+            "policy_blocked",
+            "Evaluation runs must be created by Arena",
+        )
+
     return service.create_run(db, user_id, body, publish=hub.publish)
 
 
@@ -259,17 +270,20 @@ async def get_proposal(proposal_id: str, user_id: str = Depends(current_user), d
 @router.post("/proposals/{proposal_id}/approve", response_model=Proposal)
 async def approve(proposal_id: str, user_id: str = Depends(current_user), db: Session = Depends(get_session),
                   client: Any = Depends(get_google_client)):
+    require_interactive_proposal(db, user_id, proposal_id)
     return approvals.approve_proposal(db, user_id, proposal_id, client, publish=hub.publish)
 
 
 @router.post("/proposals/{proposal_id}/reject", response_model=Proposal)
 async def reject(proposal_id: str, user_id: str = Depends(current_user), db: Session = Depends(get_session)):
+    require_interactive_proposal(db, user_id, proposal_id)
     return approvals.reject_proposal(db, user_id, proposal_id, publish=hub.publish)
 
 
 @router.post("/proposals/{proposal_id}/edit", response_model=Proposal)
 async def edit(proposal_id: str, body: EditIn, user_id: str = Depends(current_user),
                db: Session = Depends(get_session)):
+    require_interactive_proposal(db, user_id, proposal_id)
     return approvals.edit_proposal(db, user_id, proposal_id, body.edits, publish=hub.publish)
 
 
@@ -293,6 +307,7 @@ def _mock_conflict(db: Session, user_id: str, proposal_id: str):
 @router.post("/proposals/{proposal_id}/undo", response_model=Proposal)
 async def undo(proposal_id: str, simulate_conflict: bool = False, user_id: str = Depends(current_user),
                db: Session = Depends(get_session), client: Any = Depends(get_google_client)):
+    require_interactive_proposal(db, user_id, proposal_id)
     if simulate_conflict:
         _require_mock()
         return _mock_conflict(db, user_id, proposal_id)
@@ -302,6 +317,7 @@ async def undo(proposal_id: str, simulate_conflict: bool = False, user_id: str =
 @router.post("/runs/{run_id}/undo", response_model=UndoRunOut)
 async def undo_run(run_id: str, user_id: str = Depends(current_user), db: Session = Depends(get_session),
                    client: Any = Depends(get_google_client)):
+    require_interactive_run(db, user_id, run_id)
     return undo_service.undo_run(db, user_id, run_id, client, publish=hub.publish)
 
 

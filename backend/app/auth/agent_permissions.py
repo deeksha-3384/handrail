@@ -1,4 +1,4 @@
-﻿"""Separate agent-service permissions from browser permissions."""
+"""Separate agent-service permissions from browser permissions."""
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -89,7 +89,7 @@ def require_authorized_run(
             404, "not_found", "Run not found"
         )
 
-    if not get_settings().mock_mode:
+    if not get_settings().mock_mode or run.case_id is not None:
         grant = db.get(m.AgentRunGrant, run_id)
 
         if grant is None or grant.user_id != user_id:

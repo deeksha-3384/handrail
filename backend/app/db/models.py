@@ -256,3 +256,19 @@ class BrowserSession(Base):
     expires_at: Mapped[datetime] = mapped_column(
         UTCDateTime, index=True
     )
+
+
+class AgentRunGrant(Base):
+    """Backend-issued authorization for agent access to a run."""
+
+    __tablename__ = "agent_run_grants"
+
+    run_id: Mapped[str] = mapped_column(
+        ForeignKey("runs.id"), primary_key=True
+    )
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id"), index=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        UTCDateTime, default=utcnow
+    )

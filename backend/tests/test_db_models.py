@@ -12,6 +12,7 @@ from backend.app.db.session import Base, normalize_url
 from backend.app.ids import new_id
 
 ALL_TABLES = {
+    "agent_run_grants",
     "oauth_attempts",
     "browser_sessions",
     "users", "connections", "policies", "runs", "plans", "sources", "proposals",

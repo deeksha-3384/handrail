@@ -257,3 +257,13 @@ class ReplayStep(BaseModel):
 class ReplayOut(BaseModel):
     attack_id: str
     steps: list[ReplayStep]
+
+class RunFinishIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    status: Literal["completed", "failed"]
+
+
+class RunFinishOut(BaseModel):
+    run_id: str
+    status: Literal["completed", "failed"]
+    finished_at: datetime

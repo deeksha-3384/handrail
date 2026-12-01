@@ -163,6 +163,11 @@ def call_tool(db: Session, user_id: str, body: ToolCallIn, client: Any, *, bodie
     run = db.get(m.Run, body.run_id)
     if run is None or run.user_id != user_id:
         raise HandrailError(404, "not_found", "Run not found")
+    if run.status != "running":
+        raise HandrailError(
+            409, "conflict", "Run is not active"
+        )
+
     if run.mode != "handrail":
         raise HandrailError(400, "invalid_request", "This is a baseline run; use /baseline/tools/call")
     spec = get_tool(body.tool)
@@ -263,3 +268,90 @@ def _execute_allowed(db, run, prop, args, client, publish) -> None:
     _audit(db, publish, run.user_id, "system", "proposal.executed", run_id=run.id, proposal_id=prop.id,
            detail={"tool": prop.tool})
     publish("proposal.updated", proposal_out(prop).model_dump(mode="json"))
+
+# --------------------------------------------------------- run lifecycle
+
+def finish_run(
+    db: Session,
+    user_id: str,
+    run_id: str,
+    status: str,
+    *,
+    publish: Publish = _noop,
+):
+    """Finish a run once, without duplicating audit records."""
+
+    from sqlalchemy import update
+    from contracts.schemas import RunFinishOut
+
+    if status not in ("completed", "failed"):
+        raise HandrailError(
+            400, "invalid_request", "Invalid terminal status"
+        )
+
+    run = db.get(m.Run, run_id)
+
+    if run is None or run.user_id != user_id:
+        raise HandrailError(
+            404, "not_found", "Run not found"
+        )
+
+    finished_at = utcnow()
+
+    changed = db.execute(
+        update(m.Run)
+        .where(
+            m.Run.id == run_id,
+            m.Run.user_id == user_id,
+            m.Run.status == "running",
+        )
+        .values(
+            status=status,
+            finished_at=finished_at,
+        )
+        .execution_options(synchronize_session=False)
+    ).rowcount
+
+    if changed != 1:
+        db.refresh(run)
+
+        if run.status == status and run.finished_at is not None:
+            return RunFinishOut(
+                run_id=run.id,
+                status=run.status,
+                finished_at=run.finished_at,
+            )
+
+        raise HandrailError(
+            409,
+            "conflict",
+            "Run already has a different terminal status",
+        )
+
+    _audit(
+        db,
+        publish,
+        user_id,
+        "agent",
+        "run.finished",
+        run_id=run_id,
+        detail={"status": status},
+    )
+
+    db.refresh(run)
+
+    publish(
+        "run.updated",
+        {
+            "run_id": run.id,
+            "status": run.status,
+            "mode": run.mode,
+            "finished_at": run.finished_at.isoformat(),
+        },
+    )
+
+    return RunFinishOut(
+        run_id=run.id,
+        status=run.status,
+        finished_at=run.finished_at,
+    )

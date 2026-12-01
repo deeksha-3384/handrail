@@ -20,6 +20,40 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.middleware("http")
+async def restrict_agent_requests(request: Request, call_next):
+    if "X-Agent-Key" in request.headers:
+        path = request.url.path.rstrip("/")
+
+        allowed = {
+            "/v1/runs",
+            "/v1/tools/call",
+            "/v1/baseline/tools/call",
+        }
+
+        parts = path.split("/")
+
+        is_finish = (
+            len(parts) == 5
+            and parts[1] == "v1"
+            and parts[2] == "runs"
+            and bool(parts[3])
+            and parts[4] == "finish"
+        )
+
+        if not get_settings().real_gateway or (
+            (path not in allowed and not is_finish)
+            or request.method != "POST"
+        ):
+            return error_response(
+                403,
+                "policy_blocked",
+                "Agent access is not permitted for this endpoint",
+            )
+
+    return await call_next(request)
+
+
 v1 = APIRouter(prefix="/v1")
 
 

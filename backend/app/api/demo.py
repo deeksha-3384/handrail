@@ -24,15 +24,18 @@ def seed_demo(db: Session, user_id: str = DEMO_USER) -> int:
     loaded = [ProposalOut.model_validate(json.loads((FIXTURES / n).read_text(encoding="utf-8")))
               for n in FIXTURE_FILES]
     ensure_user(db, user_id, "demo@example.com")
+    db.flush()  # Persist user before dependent records.
     for run_id in sorted({p.run_id for p in loaded}):
         if db.get(m.Run, run_id) is None:
             db.add(m.Run(id=run_id, user_id=user_id, mode="handrail", trigger="user_command",
                          user_goal="Demo run", user_inputs={"calendar_id": "primary"}, status="running"))
+            db.flush()  # Persist run before dependent sources.
             if run_id == "run_demo":
                 db.add(m.Source(id="src_demo_u", run_id=run_id, user_id=user_id, type="user_input",
                                 label="calendar_id", trust="trusted"))
                 db.add(m.Source(id="src_demo_a", run_id=run_id, user_id=user_id, type="email",
                                 label="Fee email", trust="untrusted"))
+    db.flush()  # Persist runs and sources before proposals.
     created: list[m.Proposal] = []
     for i, p in enumerate(loaded):
         if db.get(m.Proposal, p.id) is not None:
@@ -51,6 +54,7 @@ def seed_demo(db: Session, user_id: str = DEMO_USER) -> int:
                 origin=a.origin.model_dump(mode="json") if a.origin else None,
                 trust=a.trust, is_sink=a.is_sink, snippet=a.snippet))
         db.add(prop)
+        db.flush()  # Persist proposal before undo records.
         if p.status == "executed" and p.tool == "calendar_create_event" and p.result and p.result.get("event_id"):
             db.add(m.UndoRecord(
                 id=new_id("undo"), proposal_id=p.id, user_id=user_id, undo_class="reversible",

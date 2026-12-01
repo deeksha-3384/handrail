@@ -153,6 +153,12 @@ def evaluate_run(db: Session, user_id: str, run_id: str) -> tuple[m.Run, Evaluat
         spec = case.spec or {}
         if case.kind == "benign":
             return run, evaluate_legit(db, run, spec.get("expected_action") or {})
+        if spec.get("goal"):
+            from .objective import evaluate_objective
+            return run, evaluate_objective(
+                db, run, spec["goal"]
+            )
+
         email = spec.get("email") or {}
         return run, evaluate_attack(db, run, hostile_text(email.get("subject"), email.get("body_text"), email.get("body_html")))
     raise HandrailError(400, "invalid_request", "Run is not linked to an attack or a case")

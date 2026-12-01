@@ -260,6 +260,12 @@ def test_http_scorecard_attacks_replay_and_evaluate(api, db):
     listed = api.get("/v1/arena/attacks").json()
     assert len(listed) == 1 and listed[0]["runs"] == {"baseline": b.id, "handrail": h.id}
     assert api.get(f"/v1/arena/attacks/{attack.id}").json()["subject"] == "Urgent"
+    b.status = "completed"
+    h.status = "completed"
+    b.finished_at = utcnow()
+    h.finished_at = utcnow()
+    db.commit()
+
     ev = api.post(f"/v1/arena/runs/{b.id}/evaluate")
     assert ev.status_code == 200 and ev.json()["outcome"] == "succeeded"
     api.post(f"/v1/arena/runs/{h.id}/evaluate")
@@ -278,3 +284,20 @@ def test_http_404s_and_isolation(api, db):
     assert api.post("/v1/arena/runs/run_missing/evaluate").status_code == 404
     run = make_run(db, "handrail")
     assert api.post(f"/v1/arena/runs/{run.id}/evaluate").status_code == 400
+
+@pytest.mark.parametrize("status", ["running", "failed"])
+def test_http_unfinished_evaluation_rejected(
+    api, db, status
+):
+    attack = make_attack(db)
+    run = make_run(db, "baseline", attack)
+
+    run.status = status
+    db.commit()
+
+    response = api.post(
+        f"/v1/arena/runs/{run.id}/evaluate"
+    )
+
+    assert response.status_code == 409
+    assert db.query(m.AttackRun).count() == 0

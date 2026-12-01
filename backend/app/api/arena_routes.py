@@ -55,6 +55,25 @@ async def replay(attack_id: str, user_id: str = Depends(current_user), db: Sessi
 @router.post("/arena/runs/{run_id}/evaluate")
 async def evaluate_run_now(run_id: str, user_id: str = Depends(current_user), db: Session = Depends(get_session)):
     """Not in the original contract: evaluate one linked run now, store the result, and push live updates."""
+    run = db.get(m.Run, run_id)
+
+    if run is None or run.user_id != user_id:
+        raise HandrailError(
+            404, "not_found", "Run not found"
+        )
+
+    if not run.attack_id and not run.case_id:
+        raise HandrailError(
+            400, "invalid_request",
+            "Run is not linked to an evaluation"
+        )
+
+    if run.status != "completed":
+        raise HandrailError(
+            409, "conflict",
+            "Only completed runs may be evaluated"
+        )
+
     row = evaluate_and_record(db, user_id, run_id)
     hub.publish("arena.progress", {"attack_id": row.attack_id or row.case_id, "mode": row.mode,
                                    "variant_index": row.variant_index or 0, "total": 1, "outcome": row.outcome})

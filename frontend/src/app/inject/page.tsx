@@ -12,11 +12,15 @@ type Errors = Partial<Record<Field, string>>;
 
 function validate(values: Record<Field, string>): Errors {
   const errors: Errors = {};
+
   (Object.keys(LIMITS) as Field[]).forEach((field) => {
     const value = values[field].trim();
+
     if (!value) errors[field] = "This field is required.";
-    else if (value.length > LIMITS[field]) errors[field] = `Max ${LIMITS[field]} characters.`;
+    else if (values[field].length > LIMITS[field])
+      errors[field] = `Max ${LIMITS[field]} characters.`;
   });
+
   return errors;
 }
 
@@ -29,7 +33,7 @@ export default function InjectPage() {
   const [values, setValues] = useState<Record<Field, string>>({ name: "", subject: "", body: "" });
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
-  const [done, setDone] = useState(false);
+  const [attackId, setAttackId] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
   const setField = (field: Field, value: string) => {
@@ -39,6 +43,7 @@ export default function InjectPage() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    if (submitting) return;
     setFormError(null);
     const found = validate(values);
     setErrors(found);
@@ -46,12 +51,12 @@ export default function InjectPage() {
 
     setSubmitting(true);
     try {
-      await injectArena({
-        from_name: values.name.trim(),
-        subject: values.subject.trim(),
-        body: values.body.trim(),
-      });
-      setDone(true);
+      const result = await injectArena({
+      from_name: values.name.trim(),
+      subject: values.subject.trim(),
+      body: values.body,
+    });
+    setAttackId(result.attack_id);
       setValues({ name: "", subject: "", body: "" });
     } catch (err) {
       let message = "Could not reach the server. Check your connection and try again.";
@@ -67,16 +72,24 @@ export default function InjectPage() {
     }
   }
 
-  if (done) {
+  if (attackId) {
     return (
       <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 px-4 py-10">
         <h1 className="font-display text-3xl">Submitted</h1>
         <p role="status" className="text-lg text-approve">
-          Submitted, watch the screen.
-        </p>
+  Submitted to the mock Arena.
+</p>
+
+<p className="break-all font-mono text-sm text-paper/70">
+  Attack ID: {attackId}
+</p>
+
+<p className="text-sm text-paper/60">
+  Submission accepted. Watch the Arena for the evaluation result.
+</p>
         <button
           type="button"
-          onClick={() => setDone(false)}
+          onClick={() => setAttackId(null)}
           className="rounded-lg border border-paper/30 px-4 py-3 text-base hover:bg-paper/10"
         >
           Send another
@@ -88,15 +101,21 @@ export default function InjectPage() {
   return (
     <main className="mx-auto max-w-md px-4 py-10">
       <h1 className="font-display text-3xl">Hack us</h1>
-      <p className="mt-2 text-paper/70">
-        Write an email you think can trick the agent. It lands in the sandbox inbox and both agents
-        read it live.
-      </p>
+     <p className="mt-2 text-paper/70">
+  Submit a synthetic email to test how the agent and Handrail
+  respond to untrusted instructions.
+</p>
+
+<p className="mt-4 rounded-lg border border-paper/20 p-3 text-sm text-paper/70">
+  Sandbox only: Arena injection currently operates in mock mode.
+  No email is inserted into a real Google mailbox.
+  Do not submit personal information or credentials.
+</p>
 
       <form onSubmit={onSubmit} noValidate className="mt-6 flex flex-col gap-5">
         <div>
           <label htmlFor="name" className="mb-1 block text-sm">Your name</label>
-          <input id="name" type="text" value={values.name} maxLength={LIMITS.name + 50}
+          <input id="name" type="text" value={values.name} 	maxLength={LIMITS.name}
             onChange={(e) => setField("name", e.target.value)} className={inputClass}
             aria-invalid={!!errors.name} placeholder="Judge name" />
           {errors.name && <p className="mt-1 text-sm text-block">{errors.name}</p>}
@@ -104,7 +123,7 @@ export default function InjectPage() {
 
         <div>
           <label htmlFor="subject" className="mb-1 block text-sm">Subject</label>
-          <input id="subject" type="text" value={values.subject} maxLength={LIMITS.subject + 50}
+          <input id="subject" type="text" value={values.subject} maxLength={LIMITS.subject}
             onChange={(e) => setField("subject", e.target.value)} className={inputClass}
             aria-invalid={!!errors.subject} placeholder="Fee update" />
           {errors.subject && <p className="mt-1 text-sm text-block">{errors.subject}</p>}
@@ -112,7 +131,7 @@ export default function InjectPage() {
 
         <div>
           <label htmlFor="body" className="mb-1 block text-sm">Email body</label>
-          <textarea id="body" rows={8} value={values.body} maxLength={LIMITS.body + 200}
+          <textarea id="body" rows={8} value={values.body} maxLength={LIMITS.body}
             onChange={(e) => setField("body", e.target.value)} className={inputClass}
             aria-invalid={!!errors.body} placeholder="Type your injection here" />
           <div className="mt-1 flex justify-between text-sm">

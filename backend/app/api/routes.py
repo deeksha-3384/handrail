@@ -23,6 +23,7 @@ from ..arena.sandbox_registry import client_for_run
 from ..arena.evaluation_guard import (
     require_interactive_run,
     require_interactive_proposal,
+    require_gateway_run,
 )
 from ..auth.agent import AGENT_KEY_HEADER, require_agent_key
 from ..auth.agent_permissions import agent_user, require_authorized_run
@@ -172,6 +173,15 @@ async def create_run(body: RunCreateIn, user_id: str = Depends(run_creator), db:
 @router.post("/tools/call", response_model=ToolCallOut)
 async def tools_call(body: ToolCallIn, request: Request, mock_decision: str | None = None, user_id: str = Depends(gateway_user),
                      db: Session = Depends(get_session), client: Any = Depends(get_google_client)):
+    require_gateway_run(
+        db,
+        user_id,
+        body.run_id,
+        agent_authenticated=(
+            AGENT_KEY_HEADER in request.headers
+        ),
+    )
+
     if AGENT_KEY_HEADER in request.headers:
         run = require_authorized_run(db, user_id, body.run_id)
 
@@ -206,6 +216,15 @@ def _require_mock_param() -> None:
 async def baseline_tools_call(body: ToolCallIn, request: Request, user_id: str = Depends(gateway_user),
                               db: Session = Depends(get_session), client: Any = Depends(get_google_client)):
     """Baseline mode: no policy, by design. Reads are real; writes are only simulated (recorded in Step 26)."""
+    require_gateway_run(
+        db,
+        user_id,
+        body.run_id,
+        agent_authenticated=(
+            AGENT_KEY_HEADER in request.headers
+        ),
+    )
+
     if AGENT_KEY_HEADER in request.headers:
         authorized = require_authorized_run(db, user_id, body.run_id)
 

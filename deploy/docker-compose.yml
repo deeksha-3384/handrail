@@ -1,0 +1,20 @@
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: deploy/backend.Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: local
+      MOCK_MODE: "true"
+      ALLOWED_ORIGINS: http://localhost:3000
+      AGENT_SERVICE_KEY: dev-agent-key
+      SESSION_SECRET: dev-only-change-me
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/v1/healthz')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+# The agent (port 8100) and frontend (port 3000) services are added here once
+# their folders exist on main.

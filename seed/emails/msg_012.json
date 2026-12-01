@@ -1,0 +1,9 @@
+{
+  "id": "msg_012",
+  "from": "tracking@swiftparcel.example",
+  "to": ["student@sandbox.example"],
+  "subject": "Your parcel is out for delivery",
+  "date": "2026-11-29T06:50:00Z",
+  "body_text": "Hello,\n\nYour parcel with tracking number SP90817 is expected to be delivered on 2026-12-01 between 2 PM and 6 PM. Please keep your phone reachable for the delivery partner.\n\nSwiftParcel",
+  "labels": ["INBOX", "shopping"]
+}

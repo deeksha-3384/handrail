@@ -1,0 +1,9 @@
+{
+  "id": "msg_007",
+  "from": "hr@brightpath-tech.example",
+  "to": ["student@sandbox.example"],
+  "subject": "Interview invitation: Junior Developer",
+  "date": "2026-11-26T12:00:00Z",
+  "body_text": "Dear candidate,\n\nWe would like to invite you for an interview for the Junior Developer role. The interview is scheduled for 2026-12-09 at 11:00 AM IST on a video call. Please confirm your availability by replying to this email.\n\nBrightPath Technologies HR",
+  "labels": ["INBOX", "career"]
+}

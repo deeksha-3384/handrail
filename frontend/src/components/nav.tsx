@@ -8,6 +8,7 @@ import { getHealth } from "@/lib/api-client";
 // Add a link here only when its page exists.
 const LINKS: { href: string; label: string }[] = [
   { href: "/proposals", label: "Proposals" },
+  { href: "/rails", label: "Rails" },
 ];
 
 type Health = "checking" | "live" | "mock" | "down";

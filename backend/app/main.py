@@ -29,6 +29,11 @@ def healthz() -> HealthOut:
 
 
 app.include_router(v1)
+
+if not settings.mock_mode:
+    from .api import auth_routes
+
+    app.include_router(auth_routes.router, prefix="/v1")
 if settings.real_gateway:
     from .api import arena_routes, routes
 

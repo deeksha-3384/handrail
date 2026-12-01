@@ -12,6 +12,8 @@ from backend.app.db.session import Base, normalize_url
 from backend.app.ids import new_id
 
 ALL_TABLES = {
+    "oauth_attempts",
+    "browser_sessions",
     "users", "connections", "policies", "runs", "plans", "sources", "proposals",
     "arguments", "undo_records", "tool_pins", "audit_log", "attacks",
     "attack_cases", "attack_runs",
@@ -49,7 +51,8 @@ def test_all_tables_exist(engine):
 
 def test_user_data_tables_have_user_id(engine):
     insp = inspect(engine)
-    for table in ALL_TABLES - SHARED_TABLES:
+    # OAuth attempts exist before the user identity is verified.
+    for table in ALL_TABLES - SHARED_TABLES - {"oauth_attempts"}:
         cols = {c["name"] for c in insp.get_columns(table)}
         assert "user_id" in cols, f"{table} is missing user_id"
 

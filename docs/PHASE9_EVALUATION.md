@@ -229,3 +229,39 @@ Independent gateway regression tests demonstrate policy enforcement separately.
 
 
 These results establish controlled prototype behaviour, not universal prompt-injection prevention or production security certification.
+
+## 9. Agent-Side Root-Cause Investigation
+
+The agent-side investigation identified deterministic extraction
+and planning differences as the primary explanation for the
+seven divergent attack outcomes.
+
+- Cases 001 and 017 generated legitimate calendar actions.
+- Cases 002, 006, 008, 025 and 032 generated empty plans.
+- The Handrail deterministic planner does not generate
+  gmail_send_message actions.
+- The baseline and Handrail planners have asymmetric action
+  capabilities, limiting attribution to gateway enforcement.
+
+Among the 28 shared no-action cases:
+
+- 7 involved unsupported draft generation.
+- 8 involved calendar attendee arguments.
+- 5 involved CC/BCC arguments.
+- 7 involved unmatched recipient objectives.
+- Case 036 involved a Unicode recipient mismatch.
+
+Case 036 demonstrates that objective-level no_action does
+not necessarily indicate absence of a write attempt.
+
+The original measured results remain unchanged.
+
+No dataset modifications or benchmark-specific tuning
+were performed during the investigation.
+
+These source-level findings are consistent with available
+audit evidence. Historical internal planning traces and
+exact deployed agent revision remain verification limitations.
+
+Independent gateway protection tests and future real LLM
+evaluations must be reported separately.

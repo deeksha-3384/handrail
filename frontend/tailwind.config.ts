@@ -6,12 +6,12 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: "var(--color-ink)",
-        paper: "var(--color-paper)",
-        rail: "var(--color-rail-blue)",
-        approve: "var(--color-approve-green)",
-        amber: "var(--color-amber)",
-        block: "var(--color-block-red)",
+        ink: "rgb(var(--color-ink) / <alpha-value>)",
+        paper: "rgb(var(--color-paper) / <alpha-value>)",
+        rail: "rgb(var(--color-rail-blue) / <alpha-value>)",
+        approve: "rgb(var(--color-approve-green) / <alpha-value>)",
+        amber: "rgb(var(--color-amber) / <alpha-value>)",
+        block: "rgb(var(--color-block-red) / <alpha-value>)",
       },
       fontFamily: {
         display: ["var(--font-bricolage)", "sans-serif"],

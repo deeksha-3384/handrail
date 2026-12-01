@@ -232,3 +232,194 @@ def test_production_requires_https(
     assert auth_client.get(
         "/v1/auth/google/start"
     ).status_code == 500
+
+
+def login_for_disconnect(client, monkeypatch):
+    mock_google(monkeypatch)
+    state = start(client)
+
+    response = client.get(
+        "/v1/auth/google/callback",
+        params={"code": "fake", "state": state},
+        follow_redirects=False,
+    )
+
+    assert response.status_code == 303
+
+
+def test_disconnect_endpoint(
+    auth_client, monkeypatch
+):
+    from backend.app.auth import revocation
+
+    monkeypatch.setattr(
+        revocation,
+        "revoke_google_token",
+        lambda token: True,
+    )
+
+    login_for_disconnect(auth_client, monkeypatch)
+
+    response = auth_client.post(
+        "/v1/connections/disconnect",
+        headers={"Origin": "http://localhost:3000"},
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "ok": True,
+        "connected": {
+            "gmail": False,
+            "calendar": False,
+        },
+    }
+
+    assert auth_client.cookies.get(SESSION_COOKIE) is None
+    assert auth_client.get("/v1/me").status_code == 401
+
+
+def test_disconnect_requires_session(auth_client):
+    response = auth_client.post(
+        "/v1/connections/disconnect",
+        headers={"Origin": "http://localhost:3000"},
+    )
+
+    assert response.status_code == 401
+
+
+def test_disconnect_blocks_untrusted_origin(
+    auth_client, monkeypatch
+):
+    login_for_disconnect(auth_client, monkeypatch)
+
+    response = auth_client.post(
+        "/v1/connections/disconnect",
+        headers={"Origin": "https://untrusted.example"},
+    )
+
+    assert response.status_code == 403
+    assert auth_client.get("/v1/me").status_code == 200
+
+
+def test_disconnect_remote_failure(
+    auth_client, monkeypatch
+):
+    from backend.app.auth import revocation
+
+    monkeypatch.setattr(
+        revocation,
+        "revoke_google_token",
+        lambda token: False,
+    )
+
+    login_for_disconnect(auth_client, monkeypatch)
+
+    response = auth_client.post(
+        "/v1/connections/disconnect",
+        headers={"Origin": "http://localhost:3000"},
+    )
+
+    assert response.status_code == 502
+
+    assert response.json()["error"]["details"] == {
+        "local_disconnected": True,
+        "remote_revoked": False,
+    }
+
+    assert auth_client.cookies.get(SESSION_COOKIE) is None
+    assert auth_client.get("/v1/me").status_code == 401
+
+
+def test_connection_audit_chain(
+    auth_client, db, monkeypatch
+):
+    from backend.app.audit import log as audit
+    from backend.app.auth import revocation
+
+    monkeypatch.setattr(
+        revocation,
+        "revoke_google_token",
+        lambda token: True,
+    )
+
+    login_for_disconnect(auth_client, monkeypatch)
+
+    user = db.query(m.User).filter_by(
+        email="sandbox@example.com"
+    ).one()
+
+    user_id = user.id
+
+    entries = audit.list_entries(db, user_id)
+
+    assert any(
+        entry.action == "connections.connected"
+        for entry in entries
+    )
+
+    response = auth_client.post(
+        "/v1/connections/disconnect",
+        headers={"Origin": "http://localhost:3000"},
+    )
+
+    assert response.status_code == 200
+
+    entries = audit.list_entries(db, user_id)
+
+    actions = [entry.action for entry in entries]
+
+    assert actions == [
+        "connections.connected",
+        "connections.disconnected",
+        "connections.revocation_result",
+    ]
+
+    assert audit.verify_chain(db, user_id) == (True, None)
+
+    serialized = str([
+        entry.model_dump(mode="json")
+        for entry in entries
+    ])
+
+    assert "fake-access-token" not in serialized
+    assert "fake-refresh-token" not in serialized
+    assert "fake-secret" not in serialized
+
+
+def test_failed_remote_revocation_audited(
+    auth_client, db, monkeypatch
+):
+    from backend.app.audit import log as audit
+    from backend.app.auth import revocation
+
+    monkeypatch.setattr(
+        revocation,
+        "revoke_google_token",
+        lambda token: False,
+    )
+
+    login_for_disconnect(auth_client, monkeypatch)
+
+    user = db.query(m.User).filter_by(
+        email="sandbox@example.com"
+    ).one()
+
+    response = auth_client.post(
+        "/v1/connections/disconnect",
+        headers={"Origin": "http://localhost:3000"},
+    )
+
+    assert response.status_code == 502
+
+    entries = audit.list_entries(db, user.id)
+
+    result = [
+        entry for entry in entries
+        if entry.action == "connections.revocation_result"
+    ]
+
+    assert len(result) == 1
+    assert result[0].detail["remote_revoked"] is False
+    assert result[0].detail["remote_attempted"] is True
+
+    assert audit.verify_chain(db, user.id) == (True, None)

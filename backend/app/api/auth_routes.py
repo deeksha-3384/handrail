@@ -1,4 +1,4 @@
-﻿"""Google OAuth browser endpoints."""
+"""Google OAuth browser endpoints."""
 
 from urllib.parse import urlparse
 
@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from contracts.schemas import MeOut
 
+from ..audit import log as audit
 from ..auth import google_oauth as oauth
 from ..auth.credentials import (
     GOOGLE_SCOPES,
@@ -183,6 +184,14 @@ def google_callback(
         db, user.id, credentials
     )
 
+    audit.append(
+        db,
+        user.id,
+        "user",
+        "connections.connected",
+        detail={"app": "google"},
+    )
+
     revoke_session(
         db,
         request.cookies.get(SESSION_COOKIE),
@@ -243,3 +252,71 @@ def me(
             "calendar": GOOGLE_SCOPES[3] in scopes,
         },
     )
+
+
+@router.post("/connections/disconnect")
+def disconnect(
+    request: Request,
+    db: Session = Depends(get_session),
+):
+    from fastapi.responses import JSONResponse
+    from ..auth.dependencies import require_browser_origin
+    from ..auth.revocation import disconnect_google
+
+    require_real_mode()
+    require_browser_origin(request)
+
+    secure = secure_cookies()
+
+    user_id = session_user(
+        db,
+        request.cookies.get(SESSION_COOKIE),
+    )
+
+    remote_ok = disconnect_google(db, user_id)
+
+    if remote_ok:
+        response = JSONResponse({
+            "ok": True,
+            "connected": {
+                "gmail": False,
+                "calendar": False,
+            },
+        })
+    else:
+        response = JSONResponse(
+            status_code=502,
+            content={
+                "error": {
+                    "code": "upstream_error",
+                    "message": (
+                        "Disconnected locally, but Google "
+                        "revocation could not be confirmed. "
+                        "Remove Handrail access in your "
+                        "Google Account settings."
+                    ),
+                    "details": {
+                        "local_disconnected": True,
+                        "remote_revoked": False,
+                    },
+                }
+            },
+        )
+
+    response.delete_cookie(
+        SESSION_COOKIE,
+        path="/",
+        secure=secure,
+        httponly=True,
+        samesite="lax",
+    )
+
+    response.delete_cookie(
+        OAUTH_COOKIE,
+        path="/v1/auth/google",
+        secure=secure,
+        httponly=True,
+        samesite="lax",
+    )
+
+    return prevent_cache(response)

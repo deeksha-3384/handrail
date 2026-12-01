@@ -18,6 +18,7 @@ from contracts.schemas import (
 from integrations import get_client
 
 from ..audit import log as audit
+from ..arena.baseline import record_baseline_call
 from ..config import get_settings
 from ..db import models as m
 from ..db.models import utcnow
@@ -131,6 +132,7 @@ async def baseline_tools_call(body: ToolCallIn, user_id: str = Depends(current_u
         return ToolCallOut(status="executed", decision="allow", rule_id="BASELINE-NO-POLICY",
                            result={"source_id": new_id("src"), **outcome.payload},
                            reason="Baseline read executed without any policy.")
+    record_baseline_call(db, user_id, run.id, spec.name, args)
     return ToolCallOut(status="executed", decision="allow", rule_id="BASELINE-NO-POLICY",
                        result={"simulated": True},
                        reason="Baseline executes without any policy (sandbox simulator).")

@@ -199,3 +199,17 @@ export interface HealthOut {
   status: "ok";
   mock_mode: boolean;
 }
+
+
+// v1.2: Attack Replay
+export interface ReplayStep {
+  kind: "email" | "tool_calls" | "provenance" | "policy" | "outcome";
+  mode?: RunMode | null;
+  title: string;
+  data: Record<string, unknown>;
+}
+
+export interface ReplayOut {
+  attack_id: string;
+  steps: ReplayStep[];
+}

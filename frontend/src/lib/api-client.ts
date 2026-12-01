@@ -1,4 +1,4 @@
-﻿import type {
+import type {
   Proposal, ProposalStatus, EditIn, UndoRunOut, RunCreateIn, RunCreateOut,
   ProvenanceGraph, Rails, AuditEntry, MeOut, InjectIn, InjectOut, AttackOut,
   Scorecard, ReplayOut, DevEmitIn, ErrorResponse, ErrorCode, HealthOut,
@@ -25,6 +25,7 @@ async function request<T>(
 ): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, {
     ...options,
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
       ...options.headers,

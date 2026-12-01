@@ -270,3 +270,31 @@ def test_calendar_provenance(
     gateway.finish_run.assert_called_once_with(
         "run_test", "completed"
     )
+
+def test_v13_accepts_custom_calendar_value():
+    from agent.schemas import AgentRunRequest
+
+    request = AgentRunRequest(
+        run_id="run_test",
+        mode="handrail",
+        message_ids=[],
+        user_goal="Schedule a meeting",
+        user_inputs={"calendar_id": "work"},
+        user_input_sources={"calendar_id": "src_123"},
+    )
+
+    assert request.user_inputs["calendar_id"] == "work"
+    assert request.user_input_sources["calendar_id"] == "src_123"
+
+
+def test_v13_user_inputs_optional():
+    from agent.schemas import AgentRunRequest
+
+    request = AgentRunRequest(
+        mode="handrail",
+        message_ids=[],
+        user_goal="Schedule a meeting",
+    )
+
+    assert request.user_inputs == {}
+    assert request.run_id is None

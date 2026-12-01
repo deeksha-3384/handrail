@@ -70,6 +70,7 @@ def run_agent_job(
                 if run_id is None:
                     created = gateway.create_run(
                         request.user_goal,
+                        user_inputs=request.user_inputs,
                         message_ids=request.message_ids,
                     )
                     run_id = created.run_id
@@ -107,7 +108,7 @@ def run_agent_job(
                     calendar_source = sources.get("calendar_id")
                     if calendar_source:
                         user_inputs["calendar_id"] = UserInput(
-                            DEFAULT_CALENDAR_ID,
+                            request.user_inputs.get("calendar_id", DEFAULT_CALENDAR_ID),
                             calendar_source,
                         )
 

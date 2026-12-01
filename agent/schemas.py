@@ -24,6 +24,8 @@ class AgentRunRequest(StrictModel):
     message_ids: list[str]
     user_goal: str = Field(min_length=1)
 
+    user_inputs: dict[str, str] = Field(default_factory=dict)
+
     user_input_sources: dict[str, str] = Field(
         default_factory=dict
     )

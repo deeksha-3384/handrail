@@ -1,20 +1,138 @@
+
+name: handrail
+
 services:
+  db:
+    image: postgres:16-alpine
+
+    environment:
+      POSTGRES_DB: handrail
+      POSTGRES_USER: handrail
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-handrail-local-dev}
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    networks:
+      - database
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U handrail -d handrail
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+    restart: unless-stopped
+
   backend:
     build:
       context: ..
       dockerfile: deploy/backend.Dockerfile
+
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
+
     environment:
       APP_ENV: local
       MOCK_MODE: "true"
+      REAL_GATEWAY: "true"
+      HANDRAIL_MCP_ENABLED: "false"
+
+      DATABASE_URL: postgresql://handrail:${POSTGRES_PASSWORD:-handrail-local-dev}@db:5432/handrail
+
       ALLOWED_ORIGINS: http://localhost:3000
-      AGENT_SERVICE_KEY: dev-agent-key
-      SESSION_SECRET: dev-only-change-me
+      SESSION_SECRET: ${SESSION_SECRET:-local-demo-session-only}
+
+      AGENT_SERVICE_KEY: ${AGENT_SERVICE_KEY:-local-demo-agent-key}
+      AGENT_SERVICE_URL: http://agent:8100
+
+      INJECT_RATE_LIMIT: "5"
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    networks:
+      - application
+      - database
+
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/v1/healthz')"]
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/v1/healthz', timeout=5)"
       interval: 10s
       timeout: 5s
-      retries: 5
-# The agent (port 8100) and frontend (port 3000) services are added here once
-# their folders exist on main.
+      retries: 10
+      start_period: 20s
+
+    restart: unless-stopped
+
+  agent:
+    build:
+      context: ..
+      dockerfile: deploy/agent.Dockerfile
+
+    expose:
+      - "8100"
+
+    environment:
+      APP_ENV: local
+      MOCK_MODE: "true"
+
+      HANDRAIL_API_URL: http://backend:8000/v1
+      AGENT_SERVICE_KEY: ${AGENT_SERVICE_KEY:-local-demo-agent-key}
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    networks:
+      - application
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8100/agent/health', timeout=5)"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: deploy/frontend.Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000/v1
+
+    ports:
+      - "127.0.0.1:3000:3000"
+
+    environment:
+      NODE_ENV: production
+
+    depends_on:
+      backend:
+        condition: service_healthy
+      agent:
+        condition: service_healthy
+
+    networks:
+      - application
+
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  application:
+  database:
+    internal: true

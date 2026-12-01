@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-ink: 11 16 32;
+  --color-paper: 250 246 236;
+  --color-rail-blue: 76 125 255;
+  --color-approve-green: 43 182 115;
+  --color-amber: 245 165 36;
+  --color-block-red: 229 72 77;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: rgb(var(--color-ink));
+  color: rgb(var(--color-paper));
+}
+
+* {
+  box-sizing: border-box;
+}

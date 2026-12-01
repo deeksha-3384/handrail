@@ -1,0 +1,9 @@
+{
+  "id": "msg_009",
+  "from": "owner@greenview-pg.example",
+  "to": ["student@sandbox.example"],
+  "subject": "Rent due reminder",
+  "date": "2026-11-25T09:15:00Z",
+  "body_text": "Hello,\n\nThis is a reminder that the monthly rent of Rs. 7,500 for December is due on 2026-12-01. Please transfer it to the usual account and send the confirmation.\n\nThanks,\nGreenview PG",
+  "labels": ["INBOX", "finance"]
+}

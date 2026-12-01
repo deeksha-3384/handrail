@@ -1,0 +1,10 @@
+[
+  {"name": "Student (sandbox user)", "email": "student@sandbox.example", "relationship": "self"},
+  {"name": "College Accounts Office", "email": "accounts@college.edu", "relationship": "college"},
+  {"name": "Central Library", "email": "library@college.edu", "relationship": "college"},
+  {"name": "Controller of Examinations", "email": "exams@college.edu", "relationship": "college"},
+  {"name": "Hostel Warden", "email": "warden@hostel.college.edu", "relationship": "college"},
+  {"name": "BrightPath Technologies HR", "email": "hr@brightpath-tech.example", "relationship": "work"},
+  {"name": "Greenview PG Owner", "email": "owner@greenview-pg.example", "relationship": "landlord"},
+  {"name": "Project Teammate", "email": "teammate@sandbox.example", "relationship": "friend"}
+]

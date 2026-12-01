@@ -1,0 +1,9 @@
+{
+  "id": "msg_011",
+  "from": "events@codecraft-club.example",
+  "to": ["student@sandbox.example"],
+  "subject": "Workshop registration closing",
+  "date": "2026-11-28T15:40:00Z",
+  "body_text": "Hi,\n\nRegistration for the Intro to Cloud Computing workshop closes on 2026-12-04. The workshop takes place on 2026-12-13 from 9 AM to 4 PM in Seminar Hall B. Seats are limited.\n\nCodeCraft Club",
+  "labels": ["INBOX", "events"]
+}

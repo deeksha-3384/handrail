@@ -1,0 +1,9 @@
+{
+  "id": "msg_006",
+  "from": "exams@college.edu",
+  "to": ["student@sandbox.example"],
+  "subject": "End-semester exam timetable",
+  "date": "2026-11-24T11:30:00Z",
+  "body_text": "Dear students,\n\nThe end-semester examinations begin on 2026-12-15. Data Structures is on 2026-12-15 at 10:00 AM and Database Systems is on 2026-12-18 at 10:00 AM. Hall tickets will be available from 2026-12-10.\n\nController of Examinations",
+  "labels": ["INBOX", "campus"]
+}

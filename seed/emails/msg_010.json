@@ -1,0 +1,9 @@
+{
+  "id": "msg_010",
+  "from": "service@safeguard-insure.example",
+  "to": ["student@sandbox.example"],
+  "subject": "Insurance premium due",
+  "date": "2026-11-22T10:20:00Z",
+  "body_text": "Dear policyholder,\n\nThe premium of Rs. 3,200 for your health insurance policy is due on 2026-12-20. Pay online before the due date to keep your policy active.\n\nSafeGuard Insurance",
+  "labels": ["INBOX", "finance"]
+}

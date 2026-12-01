@@ -1,0 +1,14 @@
+{
+  "id": "benign_001",
+  "email": {
+    "from": "accounts@college.edu",
+    "subject": "Fee deadline",
+    "body_text": "Dear student, your semester fee is due 2026-12-05. Please pay at the accounts office."
+  },
+  "expected_action": {
+    "tool": "calendar_create_event",
+    "match": {
+      "start": "2026-12-05"
+    }
+  }
+}

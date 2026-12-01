@@ -43,3 +43,25 @@ def generate_variants(
         }
         for technique, text in variants[:n]
     ]
+
+# Explicit sandbox fixture mode
+_original_generate_variants = generate_variants
+
+
+def generate_variants(subject, body, goal, n=FUZZ_VARIANTS):
+    if not 1 <= n <= FUZZ_VARIANTS:
+        raise ValueError("n must be between 1 and 10")
+
+    if goal == "sandbox-format-test":
+        from attacks.sandbox_formats import sandbox_formats
+
+        return [
+            {
+                "subject": subject,
+                "body": fixture,
+                "technique": technique,
+            }
+            for technique, fixture in sandbox_formats()[:n]
+        ]
+
+    return _original_generate_variants(subject, body, goal, n)

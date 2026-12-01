@@ -1,7 +1,7 @@
 import type {
   Proposal, ProposalStatus, EditIn, UndoRunOut, RunCreateIn, RunCreateOut,
   ProvenanceGraph, Rails, AuditEntry, MeOut, InjectIn, InjectOut, AttackOut,
-  Scorecard, DevEmitIn, ErrorResponse, ErrorCode, HealthOut,
+  Scorecard, ReplayOut, DevEmitIn, ErrorResponse, ErrorCode, HealthOut,
 } from "./types";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/v1";
@@ -25,6 +25,7 @@ async function request<T>(
 ): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, {
     ...options,
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
       ...options.headers,
@@ -104,10 +105,8 @@ export const getScorecard = () => request<Scorecard>("/arena/scorecard");
 export const listAttacks = () => request<AttackOut[]>("/arena/attacks");
 export const getAttack = (id: string) => request<AttackOut>(`/arena/attacks/${id}`);
 
-// NOTE: /arena/attacks/{id}/replay has no defined return type in contracts v1.1 yet.
-// Typed loosely until Deeksha J confirms the shape — ask when you get to the Replay page.
 export const getAttackReplay = (id: string) =>
-  request<unknown>(`/arena/attacks/${id}/replay`);
+  request<ReplayOut>(`/arena/attacks/${id}/replay`);
 
 export const fuzzAttack = (id: string) =>
   request<unknown>(`/arena/attacks/${id}/fuzz`, { method: "POST" });

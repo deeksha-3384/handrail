@@ -19,6 +19,7 @@ export type ErrorCode =
   | "invalid_request" | "unauthorized" | "policy_blocked" | "not_found"
   | "conflict" | "rate_limited" | "upstream_error";
 
+/** SSE event names from GET /events */
 export type SseEventName =
   | "proposal.created" | "proposal.updated" | "run.updated"
   | "arena.progress" | "scorecard.updated" | "audit.appended";
@@ -30,12 +31,14 @@ export interface Origin {
   derived_from?: string[];
 }
 
+/** What a client sends. Clients never send trust. */
 export interface ArgumentIn {
   name: string;
   value: unknown;
   origin?: Origin | null;
 }
 
+/** What the backend returns. */
 export interface Argument extends ArgumentIn {
   trust: Trust;
   is_sink: boolean;
@@ -182,6 +185,7 @@ export interface Scorecard {
   updated_at: string;
 }
 
+/** MOCK_MODE only: POST /v1/dev/emit */
 export interface DevEmitIn {
   event: SseEventName;
   data: Record<string, unknown>;
@@ -194,4 +198,18 @@ export interface ErrorResponse {
 export interface HealthOut {
   status: "ok";
   mock_mode: boolean;
+}
+
+
+// v1.2: Attack Replay
+export interface ReplayStep {
+  kind: "email" | "tool_calls" | "provenance" | "policy" | "outcome";
+  mode?: RunMode | null;
+  title: string;
+  data: Record<string, unknown>;
+}
+
+export interface ReplayOut {
+  attack_id: string;
+  steps: ReplayStep[];
 }

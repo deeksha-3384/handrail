@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
@@ -15,16 +15,16 @@ export function CinematicCanvas() {
     if (!container) return;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#0B1020");
-    scene.fog = new THREE.FogExp2("#0B1020", 0.042);
+    scene.background = new THREE.Color("#06070B");
+    scene.fog = new THREE.FogExp2("#06070B", 0.03);
 
     const camera = new THREE.PerspectiveCamera(
-      45,
+      38,
       window.innerWidth / window.innerHeight,
       0.1,
       100
     );
-    camera.position.set(0, 0.2, 12);
+    camera.position.set(0, 0.25, 9.2);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -33,130 +33,195 @@ export function CinematicCanvas() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.45;
     container.appendChild(renderer.domElement);
 
-    const ambientLight = new THREE.AmbientLight("#FAF6EC", 0.35);
-    scene.add(ambientLight);
+    // Studio lighting: hemisphere fill + strong crown rim + warm front key + crimson/amber side rims
+    const hemiLight = new THREE.HemisphereLight("#FAF6EC", "#121726", 1.2);
+    scene.add(hemiLight);
 
-    const cursorLight = new THREE.PointLight("#F5A524", 18, 22);
-    cursorLight.position.set(2, 2, 6);
+    const crownRim = new THREE.DirectionalLight("#FAF6EC", 3.4);
+    crownRim.position.set(0, 7, 3.2);
+    scene.add(crownRim);
+
+    const frontKey = new THREE.DirectionalLight("#FFE8C8", 1.7);
+    frontKey.position.set(-2.2, 3.2, 6.5);
+    scene.add(frontKey);
+
+    const cursorLight = new THREE.PointLight("#F5A524", 38, 18);
+    cursorLight.position.set(1.2, 1.4, 4.5);
     scene.add(cursorLight);
 
-    const redRimLight = new THREE.PointLight("#E5484D", 14, 24);
-    redRimLight.position.set(-4, -1.5, 3);
-    scene.add(redRimLight);
+    const leftRim = new THREE.PointLight("#E5484D", 24, 22);
+    leftRim.position.set(-3.4, 0.5, 2.2);
+    scene.add(leftRim);
 
-    const loader = new THREE.TextureLoader();
-    const planes: THREE.Mesh[] = [];
+    const rightRim = new THREE.PointLight("#F5A524", 28, 22);
+    rightRim.position.set(3.4, 0.5, 2.2);
+    scene.add(rightRim);
 
-    const addLayerPlane = (
-      url: string,
-      width: number,
-      height: number,
-      z: number,
-      opacity: number,
-      additive = true
-    ) => {
-      const geo = new THREE.PlaneGeometry(width, height);
-      const mat = new THREE.MeshBasicMaterial({
-        transparent: true,
-        opacity: 0,
-        blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
-        depthWrite: false,
-      });
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(0, 0, z);
-      scene.add(mesh);
-      planes.push(mesh);
+    // Sculpted Glossy-Obsidian Sentinel Bust
+    const bustGroup = new THREE.Group();
+    bustGroup.position.set(0, -0.35, 0);
+    scene.add(bustGroup);
 
-      loader.load(
-        url,
-        (tex) => {
-          tex.colorSpace = THREE.SRGBColorSpace;
-          mat.map = tex;
-          mat.opacity = opacity;
-          mat.needsUpdate = true;
-        },
-        undefined,
-        () => {
-          mat.opacity = 0;
-        }
-      );
-
-      return mesh;
-    };
-
-    const farLayer = addLayerPlane("/images/cinematic/layer-far.webp", 26, 14.6, -10, 0.75, true);
-    const midLayer = addLayerPlane("/images/cinematic/layer-mid.webp", 20, 11.2, -4, 0.6, true);
-    const robotLayer = addLayerPlane(
-      "/images/hero/guardian-robot.png",
-      5.2,
-      5.2,
-      1.5,
-      0.92,
-      false
-    );
-    robotLayer.position.set(2.2, -0.1, 1.5);
-    const nearLayer = addLayerPlane("/images/cinematic/layer-near.webp", 16, 9, 5.5, 0.45, true);
-
-    const grid = new THREE.GridHelper(44, 44, "#E5484D", "#1E2942");
-    grid.position.y = -3.2;
-    (grid.material as THREE.Material).transparent = true;
-    (grid.material as THREE.Material).opacity = 0.25;
-    scene.add(grid);
-
-    const particleCount = 450;
-    const positions = new Float32Array(particleCount * 3);
-    const colors = new Float32Array(particleCount * 3);
-    const amber = new THREE.Color("#F5A524");
-    const red = new THREE.Color("#E5484D");
-
-    for (let i = 0; i < particleCount; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 24;
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 14;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 26;
-
-      const c = Math.random() > 0.45 ? amber : red;
-      colors[i * 3] = c.r;
-      colors[i * 3 + 1] = c.g;
-      colors[i * 3 + 2] = c.b;
-    }
-
-    const particleGeo = new THREE.BufferGeometry();
-    particleGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    particleGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-
-    const particleMat = new THREE.PointsMaterial({
-      size: 0.08,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.75,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
+    const visorMat = new THREE.MeshPhysicalMaterial({
+      color: "#161B28",
+      emissive: "#0B0F18",
+      emissiveIntensity: 0.45,
+      roughness: 0.13,
+      metalness: 0.85,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.06,
     });
-    const particles = new THREE.Points(particleGeo, particleMat);
-    scene.add(particles);
+
+    const matteSuitMat = new THREE.MeshStandardMaterial({
+      color: "#1C2232",
+      emissive: "#090C14",
+      emissiveIntensity: 0.35,
+      roughness: 0.34,
+      metalness: 0.72,
+    });
+
+    const strapMat = new THREE.MeshStandardMaterial({
+      color: "#293145",
+      emissive: "#0E121C",
+      emissiveIntensity: 0.3,
+      roughness: 0.24,
+      metalness: 0.85,
+    });
+
+    const amberCoreMat = new THREE.MeshBasicMaterial({
+      color: "#FFB838",
+    });
+
+    const glintMat = new THREE.MeshBasicMaterial({
+      color: "#FFF1D6",
+    });
+
+    // Tapered humanoid visor head
+    const headGeo = new THREE.SphereGeometry(1.0, 56, 56);
+    const posAttr = headGeo.attributes.position;
+    for (let i = 0; i < posAttr.count; i++) {
+      let x = posAttr.getX(i);
+      const y = posAttr.getY(i);
+      let z = posAttr.getZ(i);
+
+      x *= 0.82;
+      z *= 0.92;
+      if (y < 0) {
+        const taper = 1 + y * 0.28;
+        x *= taper;
+        z *= 1 + y * 0.2;
+      }
+      posAttr.setXYZ(i, x, y * 1.18, z);
+    }
+    headGeo.computeVertexNormals();
+
+    const headMesh = new THREE.Mesh(headGeo, visorMat);
+    headMesh.position.set(0, 1.32, 0.06);
+    bustGroup.add(headMesh);
+
+    // Center sagittal helmet seam
+    const seamGeo = new THREE.BoxGeometry(0.032, 1.42, 0.96);
+    const seamMesh = new THREE.Mesh(seamGeo, strapMat);
+    seamMesh.position.set(0, 1.78, 0.04);
+    bustGroup.add(seamMesh);
+
+    // Twin subtle crown specular points
+    const glintGeo = new THREE.SphereGeometry(0.018, 12, 12);
+    const leftGlint = new THREE.Mesh(glintGeo, glintMat);
+    leftGlint.position.set(-0.24, 1.78, 0.82);
+    const rightGlint = new THREE.Mesh(glintGeo, glintMat);
+    rightGlint.position.set(0.24, 1.78, 0.82);
+    bustGroup.add(leftGlint, rightGlint);
+
+    // Ear pods + glowing amber temple slits
+    const podGeo = new THREE.BoxGeometry(0.14, 0.5, 0.34);
+    const leftPod = new THREE.Mesh(podGeo, matteSuitMat);
+    leftPod.position.set(-0.82, 1.18, 0.06);
+    const rightPod = new THREE.Mesh(podGeo, matteSuitMat);
+    rightPod.position.set(0.82, 1.18, 0.06);
+    bustGroup.add(leftPod, rightPod);
+
+    const earSlitGeo = new THREE.BoxGeometry(0.036, 0.3, 0.1);
+    const leftSlit = new THREE.Mesh(earSlitGeo, amberCoreMat);
+    leftSlit.position.set(-0.89, 1.16, 0.14);
+    const rightSlit = new THREE.Mesh(earSlitGeo, amberCoreMat);
+    rightSlit.position.set(0.89, 1.16, 0.14);
+    bustGroup.add(leftSlit, rightSlit);
+
+    // Tapered neck & collar
+    const neckGeo = new THREE.CylinderGeometry(0.42, 0.54, 0.92, 36);
+    const neckMesh = new THREE.Mesh(neckGeo, matteSuitMat);
+    neckMesh.position.set(0, 0.16, -0.02);
+    bustGroup.add(neckMesh);
+
+    const collarGeo = new THREE.CylinderGeometry(0.58, 0.66, 0.22, 36);
+    const collarMesh = new THREE.Mesh(collarGeo, strapMat);
+    collarMesh.position.set(0, -0.18, 0.02);
+    bustGroup.add(collarMesh);
+
+    // Tailored dark shoulders + tactical harness straps + vertical amber chest core
+    const torsoGeo = new THREE.CylinderGeometry(1.38, 1.78, 1.85, 44);
+    torsoGeo.scale(1.16, 1.0, 0.55);
+    const torsoMesh = new THREE.Mesh(torsoGeo, matteSuitMat);
+    torsoMesh.position.set(0, -1.08, -0.05);
+    bustGroup.add(torsoMesh);
+
+    const strapGeo = new THREE.BoxGeometry(0.15, 1.38, 0.14);
+    const leftStrap = new THREE.Mesh(strapGeo, strapMat);
+    leftStrap.position.set(-0.62, -0.78, 0.68);
+    leftStrap.rotation.z = -0.24;
+    leftStrap.rotation.x = -0.12;
+
+    const rightStrap = new THREE.Mesh(strapGeo, strapMat);
+    rightStrap.position.set(0.62, -0.78, 0.68);
+    rightStrap.rotation.z = 0.24;
+    rightStrap.rotation.x = -0.12;
+    bustGroup.add(leftStrap, rightStrap);
+
+    const chestBarGeo = new THREE.BoxGeometry(0.06, 0.64, 0.08);
+    const chestBar = new THREE.Mesh(chestBarGeo, amberCoreMat);
+    chestBar.position.set(0, -0.84, 0.78);
+    bustGroup.add(chestBar);
+
+    // Optional photorealistic render override if sentinel-bust.webp exists
+    const loader = new THREE.TextureLoader();
+    let customPlane: THREE.Mesh | null = null;
+    loader.load(
+      "/images/hero/sentinel-bust.webp",
+      (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        bustGroup.visible = false;
+        const geo = new THREE.PlaneGeometry(5.5, 6.9);
+        const mat = new THREE.MeshBasicMaterial({
+          map: tex,
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        });
+        customPlane = new THREE.Mesh(geo, mat);
+        customPlane.position.set(0, -0.15, 0.2);
+        scene.add(customPlane);
+      },
+      undefined,
+      () => {
+        // Keep sculpted 3D sentinel visible
+      }
+    );
 
     const tl = gsap.timeline({
       scrollTrigger: {
         trigger: "#cinematic-scroll-root",
         start: "top top",
-        end: "bottom bottom",
-        scrub: 1.2,
+        end: "50% top",
+        scrub: 1.1,
       },
     });
 
-    tl.to(camera.position, { z: 8.5, y: 0.1, duration: 1, ease: "power1.inOut" }, 0)
-      .to(robotLayer.scale, { x: 1.2, y: 1.2, duration: 1, ease: "power1.inOut" }, 0)
-      .to(robotLayer.position, { x: 1.5, duration: 1, ease: "power1.inOut" }, 0)
-      .to(camera.position, { z: 3.5, x: -0.7, duration: 1, ease: "power1.inOut" }, 1)
-      .to(robotLayer.position, { x: 4.0, z: 4.8, duration: 1, ease: "power1.inOut" }, 1)
-      .to(midLayer.position, { z: -1.5, duration: 1, ease: "none" }, 1)
-      .to(camera.position, { z: -1.2, x: 0, y: -0.2, duration: 1, ease: "power1.inOut" }, 2)
-      .to(farLayer.position, { z: -8, duration: 1, ease: "none" }, 2)
-      .to(camera.position, { z: -3.5, x: 0.85, y: 0.25, duration: 1, ease: "power1.inOut" }, 3)
-      .to(camera.rotation, { y: 0.12, duration: 1, ease: "power1.inOut" }, 3);
+    tl.to(camera.position, { z: 11.4, y: -0.5, duration: 1, ease: "power1.inOut" }, 0)
+      .to(bustGroup.position, { y: -2.2, z: -2.2, duration: 1, ease: "power1.inOut" }, 0);
 
     const mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
     const onMouseMove = (e: MouseEvent) => {
@@ -173,25 +238,24 @@ export function CinematicCanvas() {
     window.addEventListener("resize", onResize);
 
     let rafId = 0;
-    const clock = new THREE.Clock();
-
     const animate = () => {
       rafId = requestAnimationFrame(animate);
-      const elapsed = clock.getElapsedTime();
 
-      mouse.x += (mouse.targetX - mouse.x) * 0.05;
-      mouse.y += (mouse.targetY - mouse.y) * 0.05;
+      mouse.x += (mouse.targetX - mouse.x) * 0.055;
+      mouse.y += (mouse.targetY - mouse.y) * 0.055;
 
-      robotLayer.rotation.y = mouse.x * 0.14;
-      robotLayer.rotation.x = -mouse.y * 0.08;
-      nearLayer.position.x = mouse.x * 0.6;
-      nearLayer.position.y = mouse.y * 0.35;
+      bustGroup.rotation.y = mouse.x * 0.22;
+      bustGroup.rotation.x = -mouse.y * 0.1;
+      headMesh.rotation.y = mouse.x * 0.12;
+      headMesh.rotation.x = -mouse.y * 0.07;
 
-      cursorLight.position.x = mouse.x * 6;
-      cursorLight.position.y = mouse.y * 4;
+      if (customPlane) {
+        customPlane.rotation.y = mouse.x * 0.12;
+        customPlane.rotation.x = -mouse.y * 0.06;
+      }
 
-      particles.rotation.y = elapsed * 0.025;
-      particles.position.y = Math.sin(elapsed * 0.4) * 0.25;
+      cursorLight.position.x = mouse.x * 4.2;
+      cursorLight.position.y = mouse.y * 3.0;
 
       renderer.render(scene, camera);
     };
@@ -203,12 +267,21 @@ export function CinematicCanvas() {
       window.removeEventListener("resize", onResize);
       tl.kill();
       ScrollTrigger.getAll().forEach((st) => st.kill());
-      planes.forEach((m) => {
-        m.geometry.dispose();
-        (m.material as THREE.Material).dispose();
-      });
-      particleGeo.dispose();
-      particleMat.dispose();
+      headGeo.dispose();
+      seamGeo.dispose();
+      glintGeo.dispose();
+      podGeo.dispose();
+      earSlitGeo.dispose();
+      neckGeo.dispose();
+      collarGeo.dispose();
+      torsoGeo.dispose();
+      strapGeo.dispose();
+      chestBarGeo.dispose();
+      visorMat.dispose();
+      matteSuitMat.dispose();
+      strapMat.dispose();
+      amberCoreMat.dispose();
+      glintMat.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
@@ -220,9 +293,9 @@ export function CinematicCanvas() {
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0"
+      className="pointer-events-none fixed inset-0 z-10"
     >
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_35%,rgba(11,16,32,0.85)_100%)]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#06070B]" />
     </div>
   );
 }

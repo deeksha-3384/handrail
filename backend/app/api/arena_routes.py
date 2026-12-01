@@ -136,3 +136,45 @@ async def inject_sandbox(
         attack_id=pair.attack_id,
         runs=pair.runs,
     )
+
+
+# --------------------------------------------------------- format testing
+
+from starlette.concurrency import run_in_threadpool
+from ..arena.format_tests import generate_format_fixtures
+
+
+@router.post("/arena/attacks/{attack_id}/fuzz")
+async def fuzz_sandbox(
+    attack_id: str,
+    request: Request,
+    user_id: str = Depends(current_user),
+    db: Session = Depends(get_session),
+):
+    if not get_settings().mock_mode:
+        raise HandrailError(
+            403,
+            "policy_blocked",
+            "Format testing requires mock mode",
+        )
+
+    _attack_or_404(
+        db,
+        user_id,
+        attack_id,
+    )
+
+    address = (
+        request.client.host
+        if request.client
+        else "unknown"
+    )
+
+    limiter.check(address)
+
+    return await run_in_threadpool(
+        generate_format_fixtures,
+        db,
+        user_id,
+        attack_id,
+    )

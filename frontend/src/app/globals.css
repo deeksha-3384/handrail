@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-ink: #0B1020;
+  --color-paper: #FAF6EC;
+  --color-rail-blue: #4C7DFF;
+  --color-approve-green: #2BB673;
+  --color-amber: #F5A524;
+  --color-block-red: #E5484D;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+}
+
+* {
+  box-sizing: border-box;
+}

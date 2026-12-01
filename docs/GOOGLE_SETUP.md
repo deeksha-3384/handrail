@@ -1,20 +1,16 @@
-# Google setup for Handrail
-
-Handrail uses Google OAuth 2.0 in Testing mode. No Google account is needed
-when `MOCK_MODE=true`; this guide is only for real Gmail and Calendar.
-
-## Scopes (minimum only)
+## Scopes
 
 | Scope | Why |
 |---|---|
 | `https://www.googleapis.com/auth/gmail.readonly` | read messages |
 | `https://www.googleapis.com/auth/gmail.compose` | create and delete drafts, send |
+| `https://www.googleapis.com/auth/gmail.insert` | insert messages into the sandbox inbox (the "Hack us" form) |
 | `https://www.googleapis.com/auth/calendar.events` | create, read, update, delete events |
 
-Open item: `insert_message` (Arena injection into the sandbox inbox) needs
-`https://www.googleapis.com/auth/gmail.insert`, which is not in the list above.
-Until the team decides, the Arena uses the mock inbox adapter. If the scope is
-added, add it in both the consent screen and the backend OAuth start.
+`gmail.insert` exists only so the sandbox Google account can receive the judge's
+email in the Arena. A real deployment would not request it. When the scopes
+change, every test user must re-authorize (Disconnect, then Connect Google).
+The mock inbox adapter (`MOCK_MODE=true`) stays available as a fallback.
 
 ## 1. Google Cloud project
 

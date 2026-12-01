@@ -223,3 +223,52 @@ class AttackRun(Base):
     evidence: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     duration_ms: Mapped[float] = mapped_column(Float, default=0)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+class OAuthAttempt(Base):
+    """Short-lived, single-use OAuth authorization attempt."""
+
+    __tablename__ = "oauth_attempts"
+
+    state_hash: Mapped[str] = mapped_column(
+        String(64), primary_key=True
+    )
+    browser_hash: Mapped[str] = mapped_column(String(64))
+    encrypted_verifier: Mapped[str] = mapped_column(Text)
+    expires_at: Mapped[datetime] = mapped_column(
+        UTCDateTime, index=True
+    )
+
+
+class BrowserSession(Base):
+    """Authenticated browser session; raw tokens are never stored."""
+
+    __tablename__ = "browser_sessions"
+
+    token_hash: Mapped[str] = mapped_column(
+        String(64), primary_key=True
+    )
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id"), index=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        UTCDateTime, default=utcnow
+    )
+    expires_at: Mapped[datetime] = mapped_column(
+        UTCDateTime, index=True
+    )
+
+
+class AgentRunGrant(Base):
+    """Backend-issued authorization for agent access to a run."""
+
+    __tablename__ = "agent_run_grants"
+
+    run_id: Mapped[str] = mapped_column(
+        ForeignKey("runs.id"), primary_key=True
+    )
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id"), index=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        UTCDateTime, default=utcnow
+    )

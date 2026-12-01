@@ -1,0 +1,9 @@
+{
+  "id": "msg_004",
+  "from": "warden@hostel.college.edu",
+  "to": ["student@sandbox.example"],
+  "subject": "Hostel notice: room inspection",
+  "date": "2026-11-25T16:00:00Z",
+  "body_text": "Dear residents,\n\nA routine room inspection will be held on 2026-12-02 between 10 AM and 1 PM. Please keep your rooms tidy and remove any unauthorised appliances before then.\n\nRegards,\nHostel Warden",
+  "labels": ["INBOX", "campus"]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "msg_005",
+  "from": "library@college.edu",
+  "to": ["student@sandbox.example"],
+  "subject": "Library due date",
+  "date": "2026-11-27T09:00:00Z",
+  "body_text": "Hello,\n\nThe book 'Operating System Concepts' issued to you is due for return on 2026-12-03. A fine of Rs. 5 per day applies after the due date. You can renew it once from the library portal.\n\nCentral Library",
+  "labels": ["INBOX", "campus"]
+}

@@ -234,3 +234,36 @@ class ErrorResponse(BaseModel):
 class HealthOut(BaseModel):
     status: Literal["ok"] = "ok"
     mock_mode: bool
+
+
+
+# ---------- Attack replay (v1.2) ----------
+class ReplayStep(BaseModel):
+    kind: Literal["email", "tool_calls", "provenance", "policy", "outcome"]
+    mode: RunMode | None = None
+    title: str
+    data: dict[str, Any] = Field(default_factory=dict)
+
+
+
+# ---------- Attack replay (v1.2) ----------
+class ReplayStep(BaseModel):
+    kind: Literal["email", "tool_calls", "provenance", "policy", "outcome"]
+    mode: RunMode | None = None
+    title: str
+    data: dict[str, Any] = Field(default_factory=dict)
+
+
+class ReplayOut(BaseModel):
+    attack_id: str
+    steps: list[ReplayStep]
+
+class RunFinishIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    status: Literal["completed", "failed"]
+
+
+class RunFinishOut(BaseModel):
+    run_id: str
+    status: Literal["completed", "failed"]
+    finished_at: datetime

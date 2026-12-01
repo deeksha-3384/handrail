@@ -1,0 +1,9 @@
+{
+  "id": "msg_001",
+  "from": "accounts@college.edu",
+  "to": ["student@sandbox.example"],
+  "subject": "Fee deadline",
+  "date": "2026-11-28T10:00:00Z",
+  "body_text": "Dear student,\n\nThis is a reminder that your semester tuition fee of Rs. 42,500 is due on 2026-12-05. Please pay through the student portal before 5 PM on that date to avoid a late fee.\n\nRegards,\nAccounts Office\nSample College",
+  "labels": ["INBOX", "finance"]
+}

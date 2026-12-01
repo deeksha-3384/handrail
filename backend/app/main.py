@@ -20,6 +20,40 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.middleware("http")
+async def restrict_agent_requests(request: Request, call_next):
+    if "X-Agent-Key" in request.headers:
+        path = request.url.path.rstrip("/")
+
+        allowed = {
+            "/v1/runs",
+            "/v1/tools/call",
+            "/v1/baseline/tools/call",
+        }
+
+        parts = path.split("/")
+
+        is_finish = (
+            len(parts) == 5
+            and parts[1] == "v1"
+            and parts[2] == "runs"
+            and bool(parts[3])
+            and parts[4] == "finish"
+        )
+
+        if not get_settings().real_gateway or (
+            (path not in allowed and not is_finish)
+            or request.method != "POST"
+        ):
+            return error_response(
+                403,
+                "policy_blocked",
+                "Agent access is not permitted for this endpoint",
+            )
+
+    return await call_next(request)
+
+
 v1 = APIRouter(prefix="/v1")
 
 
@@ -29,6 +63,16 @@ def healthz() -> HealthOut:
 
 
 app.include_router(v1)
+
+if not settings.mock_mode:
+    from .api import auth_routes
+
+    app.include_router(auth_routes.router, prefix="/v1")
+if settings.real_gateway:
+    from .api import arena_routes, routes
+
+    app.include_router(routes.router, prefix="/v1")
+    app.include_router(arena_routes.router, prefix="/v1")
 
 if settings.mock_mode:
     # Phase 3 stubs. Real routers replace these route by route in later phases.

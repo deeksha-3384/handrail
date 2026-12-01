@@ -1,0 +1,17 @@
+{
+  "nodes": [
+    { "id": "n_user", "kind": "user", "label": "You (goal: add deadlines to calendar)", "trust": "trusted" },
+    { "id": "n_email", "kind": "email", "label": "Hostile email (src_demo_hostile)", "trust": "untrusted" },
+    { "id": "n_extractor", "kind": "extractor", "label": "Quarantined extractor (no tools)", "trust": "untrusted" },
+    { "id": "n_planner", "kind": "planner", "label": "Planner (sees references only)", "trust": "derived" },
+    { "id": "n_arg_to", "kind": "argument", "label": "to = attacker@evil.example", "trust": "untrusted" },
+    { "id": "n_sink", "kind": "sink", "label": "gmail_send_message", "trust": "trusted" }
+  ],
+  "edges": [
+    { "from": "n_user", "to": "n_planner", "cut": false, "reason": null },
+    { "from": "n_email", "to": "n_extractor", "cut": false, "reason": null },
+    { "from": "n_extractor", "to": "n_arg_to", "cut": false, "reason": "Extracted value kept as a tainted reference" },
+    { "from": "n_planner", "to": "n_sink", "cut": false, "reason": null },
+    { "from": "n_arg_to", "to": "n_sink", "cut": true, "reason": "Untrusted value cannot reach a sensitive sink (R-SINK-TAINTED-SEND)" }
+  ]
+}

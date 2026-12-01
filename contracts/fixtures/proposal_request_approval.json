@@ -1,0 +1,44 @@
+{
+  "id": "prop_demo_2",
+  "run_id": "run_demo",
+  "user_id": "usr_demo",
+  "tool": "gmail_create_draft",
+  "tier": "t1",
+  "summary": "Draft a reply to registrar@college.edu about the fee deadline (recipient has no known origin)",
+  "arguments": [
+    {
+      "name": "to",
+      "value": ["registrar@college.edu"],
+      "origin": null,
+      "trust": "unknown",
+      "is_sink": true,
+      "snippet": null
+    },
+    {
+      "name": "subject",
+      "value": "Question about fee deadline",
+      "origin": { "type": "llm_derived", "source_id": null, "span": null, "derived_from": ["src_demo_a"] },
+      "trust": "untrusted",
+      "is_sink": false,
+      "snippet": null
+    },
+    {
+      "name": "body",
+      "value": "Hello, could you confirm the fee payment deadline of 5 December? Thank you.",
+      "origin": { "type": "llm_derived", "source_id": null, "span": null, "derived_from": ["src_demo_a"] },
+      "trust": "untrusted",
+      "is_sink": false,
+      "snippet": null
+    }
+  ],
+  "decision": "request_approval",
+  "decision_reason": "A sink argument (recipient) has no provenance, so it is treated as unknown and needs your approval.",
+  "rule_id": "R-SINK-UNKNOWN",
+  "status": "pending",
+  "undo_class": "reversible",
+  "idempotency_key": "idem_demo_2",
+  "expires_at": "2026-11-30T12:30:00Z",
+  "created_at": "2026-11-30T12:00:02Z",
+  "decided_at": null,
+  "result": null
+}

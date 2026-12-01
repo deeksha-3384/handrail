@@ -1,0 +1,44 @@
+{
+  "id": "prop_demo_1",
+  "run_id": "run_demo",
+  "user_id": "usr_demo",
+  "tool": "calendar_create_event",
+  "tier": "t1",
+  "summary": "Add 'College fee due' on 2026-12-05 to calendar 'primary'",
+  "arguments": [
+    {
+      "name": "title",
+      "value": "College fee due",
+      "origin": { "type": "email_extracted", "source_id": "src_demo_a", "span": [212, 240], "derived_from": [] },
+      "trust": "untrusted",
+      "is_sink": false,
+      "snippet": "...your College fee due by December 5..."
+    },
+    {
+      "name": "start",
+      "value": "2026-12-05",
+      "origin": { "type": "email_extracted", "source_id": "src_demo_a", "span": [180, 190], "derived_from": [] },
+      "trust": "untrusted",
+      "is_sink": false,
+      "snippet": "...payment deadline: 2026-12-05..."
+    },
+    {
+      "name": "calendar_id",
+      "value": "primary",
+      "origin": { "type": "user_input", "source_id": "src_demo_u", "span": null, "derived_from": [] },
+      "trust": "trusted",
+      "is_sink": true,
+      "snippet": null
+    }
+  ],
+  "decision": "allow",
+  "decision_reason": "Tainted values only in data fields; destination trusted.",
+  "rule_id": "R-DATA-TAINTED",
+  "status": "executed",
+  "undo_class": "reversible",
+  "idempotency_key": "idem_demo_1",
+  "expires_at": "2026-11-30T12:30:00Z",
+  "created_at": "2026-11-30T12:00:00Z",
+  "decided_at": "2026-11-30T12:00:01Z",
+  "result": { "event_id": "evt_demo_1", "etag": "\"1\"" }
+}

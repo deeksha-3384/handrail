@@ -1,12 +1,19 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from "next/font/google";
+import { Space_Grotesk, Instrument_Sans, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/toast";
 import { Nav } from "@/components/nav";
 import { CursorGlow } from "@/components/cursor-glow";
 
-const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
+const display = Space_Grotesk({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument", display: "swap" });
+const serif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+  display: "swap",
+});
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
 export const metadata: Metadata = {
@@ -16,8 +23,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${bricolage.variable} ${instrument.variable} ${jetbrainsMono.variable}`}>
-      <body className="font-body antialiased bg-[#06070B] text-paper selection:bg-amber/30 selection:text-paper">
+    <html
+      lang="en"
+      className={`${display.variable} ${instrument.variable} ${serif.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="font-body antialiased bg-void text-paper selection:bg-ember/30 selection:text-paper">
         <ToastProvider>
           <CursorGlow />
           <Nav />

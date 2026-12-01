@@ -55,12 +55,12 @@ export function Nav() {
   const ui = HEALTH_UI[health];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-paper/10 bg-[#06070B]/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-paper/10 bg-void/70 backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-6">
         <div className="flex items-center gap-8">
           <Link href="/" className="group flex items-center gap-2.5">
             <Image src="/images/logo.png" alt="Handrail" width={26} height={26} priority />
-            <span className="font-display text-base font-semibold tracking-tight text-paper group-hover:text-amber transition-colors">
+            <span className="font-display text-base font-bold tracking-[0.12em] text-paper transition-colors group-hover:text-ember">
               HANDRAIL
             </span>
           </Link>
@@ -71,15 +71,15 @@ export function Nav() {
                 <Link
                   key={l.href}
                   href={l.href}
-                  className={`relative font-mono text-xs uppercase tracking-wider px-3 py-1.5 rounded-sm transition-colors ${
+                  className={`relative rounded-sm px-3 py-1.5 font-mono text-xs uppercase tracking-wider transition-all duration-300 ${
                     active
-                      ? "bg-[#121622] text-paper border border-paper/15"
-                      : "text-paper/55 hover:text-paper hover:bg-paper/5"
+                      ? "bg-paper/[0.06] text-paper"
+                      : "text-paper/55 hover:bg-paper/5 hover:text-paper"
                   }`}
                 >
                   {l.label}
                   {active && (
-                    <span className="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-block via-amber to-amber" />
+                    <span className="absolute inset-x-2 bottom-0 h-[2px] bg-gradient-to-r from-rust via-ember to-glow shadow-ember-sm" />
                   )}
                 </Link>
               );
@@ -87,7 +87,7 @@ export function Nav() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2 rounded-sm border border-paper/10 bg-[#0B0E17] px-2.5 py-1 font-mono text-[11px] text-paper/65 shrink-0">
+        <div className="glass flex shrink-0 items-center gap-2 rounded-sm px-2.5 py-1 font-mono text-[11px] text-paper/70">
           <span className={`inline-block h-2 w-2 rounded-full ${ui.dot}`} />
           <span className="hidden sm:inline">{ui.label}</span>
         </div>

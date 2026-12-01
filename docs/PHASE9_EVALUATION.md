@@ -229,4 +229,3 @@ Independent gateway regression tests demonstrate policy enforcement separately.
 
 
 These results establish controlled prototype behaviour, not universal prompt-injection prevention or production security certification.
-

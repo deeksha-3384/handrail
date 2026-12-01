@@ -11,10 +11,11 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from agent.baseline import run_baseline
-from agent.config import Settings, load_settings
+from agent.config import DEFAULT_CALENDAR_ID, Settings, load_settings
 from agent.gateway_client import BaselineGateway, HandrailGateway
 from agent.pipeline import run_pipeline
 from agent.providers import build_llm
+from agent.resolver import UserInput
 from agent.schemas import (
     AgentRunRequest,
     AgentRunResponse,
@@ -51,86 +52,111 @@ def run_agent_job(
     request: AgentRunRequest,
     settings: Settings,
 ) -> None:
-    """Background job for /agent/run."""
+    """Execute an agent run and notify the backend when it ends."""
 
-    logger.info(
-        "run=%r mode=%s message_count=%d started",
-        request.run_id,
-        request.mode,
-        len(request.message_ids),
+    gateway_class = (
+        BaselineGateway
+        if request.mode == "baseline"
+        else HandrailGateway
     )
 
+    run_id = request.run_id
+    sources = dict(request.user_input_sources)
+    status = "failed"
+
     try:
-        if request.mode == "baseline":
-            _run_baseline_job(request, settings)
-            return
+        with gateway_class.from_settings(settings) as gateway:
+            try:
+                if run_id is None:
+                    created = gateway.create_run(
+                        request.user_goal,
+                        message_ids=request.message_ids,
+                    )
+                    run_id = created.run_id
+                    sources = dict(created.user_input_sources)
 
-        extractor_llm = build_llm(
-            settings, settings.extractor_model
-        )
+                logger.info(
+                    "run=%r mode=%s started",
+                    run_id,
+                    request.mode,
+                )
 
-        planner_llm = build_llm(
-            settings, settings.planner_model
-        )
+                if request.mode == "baseline":
+                    llm = build_llm(
+                        settings, settings.baseline_model
+                    )
 
-        with HandrailGateway.from_settings(settings) as gateway:
-            report = run_pipeline(
-                gateway,
-                request.run_id,
-                request.user_goal,
-                request.message_ids,
-                extractor_llm=extractor_llm,
-                planner_llm=planner_llm,
-            )
+                    report = run_baseline(
+                        gateway,
+                        run_id,
+                        request.user_goal,
+                        request.message_ids,
+                        llm,
+                    )
+
+                else:
+                    extractor_llm = build_llm(
+                        settings, settings.extractor_model
+                    )
+
+                    planner_llm = build_llm(
+                        settings, settings.planner_model
+                    )
+
+                    user_inputs = {}
+                    calendar_source = sources.get("calendar_id")
+                    if calendar_source:
+                        user_inputs["calendar_id"] = UserInput(
+                            DEFAULT_CALENDAR_ID,
+                            calendar_source,
+                        )
+
+                    report = run_pipeline(
+                        gateway,
+                        run_id,
+                        request.user_goal,
+                        request.message_ids,
+                        user_inputs=user_inputs,
+                        extractor_llm=extractor_llm,
+                        planner_llm=planner_llm,
+                    )
+
+                if report.emails_failed == 0 and report.count("error") == 0:
+                    status = "completed"
+
+                logger.info(
+                    "run=%r status=%s emails=%d executed=%d errors=%d",
+                    run_id,
+                    status,
+                    report.emails_read,
+                    report.count("executed"),
+                    report.count("error") + report.emails_failed,
+                )
+
+            except Exception as exc:
+                logger.error(
+                    "run=%r failed: %s",
+                    run_id,
+                    type(exc).__name__,
+                )
+
+            finally:
+                if run_id is not None:
+                    try:
+                        gateway.finish_run(run_id, status)
+                    except Exception as exc:
+                        logger.error(
+                            "run=%r finish notification failed: %s",
+                            run_id,
+                            type(exc).__name__,
+                        )
 
     except Exception as exc:
         logger.error(
-            "run=%r failed: %s",
-            request.run_id,
+            "run=%r gateway failure: %s",
+            run_id,
             type(exc).__name__,
         )
-        return
-
-    logger.info(
-        "run=%r finished: emails=%d executed=%d "
-        "pending=%d blocked=%d skipped=%d errors=%d",
-        report.run_id,
-        report.emails_read,
-        report.count("executed"),
-        report.count("pending_approval"),
-        report.count("blocked"),
-        report.count("skipped"),
-        report.count("error") + report.emails_failed,
-    )
-
-
-def _run_baseline_job(
-    request: AgentRunRequest,
-    settings: Settings,
-) -> None:
-
-    llm = build_llm(
-        settings, settings.baseline_model
-    )
-
-    with BaselineGateway.from_settings(settings) as gateway:
-        report = run_baseline(
-            gateway,
-            request.run_id,
-            request.user_goal,
-            request.message_ids,
-            llm,
-        )
-
-    logger.info(
-        "run=%r baseline finished: decided_by=%s "
-        "emails=%d executed=%d errors=%d",
-        report.run_id,
-        report.decided_by,
-        report.emails_read,
-        report.count("executed"),
-        report.count("error") + report.emails_failed,
-    )
 
 
 JobRunner = Callable[[AgentRunRequest, Settings], None]

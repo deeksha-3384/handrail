@@ -10,8 +10,8 @@ const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instr
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Handrail",
-  description: "A privacy-conscious MCP security gateway for AI agents",
+  title: "Handrail — MCP Security Gateway",
+  description: "Argument-level provenance and deterministic guardrails for AI agents",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

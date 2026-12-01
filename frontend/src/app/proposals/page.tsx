@@ -74,92 +74,89 @@ export default function ProposalsPage() {
   }, [proposals, filter]);
 
   return (
-    <main className="min-h-screen bg-[#06070B] px-6 py-10 text-paper">
-      <div className="mx-auto flex max-w-4xl flex-col gap-6">
-        <div className="flex flex-col gap-2 border-b border-paper/10 pb-6">
-          <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-amber">
-            Execution Gate Queue
-          </span>
-          <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="font-display text-3xl font-medium tracking-tight text-paper md:text-4xl">
-              Proposal Inbox
-            </h1>
-            {counts.pending > 0 && (
-              <span className="rounded-sm border border-amber/40 bg-amber/15 px-2.5 py-1 font-mono text-xs text-amber">
-                {counts.pending} waiting
+    <main className="min-h-screen bg-[#06070B] px-6 py-10 max-w-4xl mx-auto flex flex-col gap-6">
+      <div className="flex flex-col gap-2 border-b border-paper/10 pb-6">
+        <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-amber">
+          Execution Gate · Live Stream
+        </span>
+        <div className="flex items-center gap-3 flex-wrap">
+          <h1 className="font-display text-3xl font-medium tracking-tight text-paper md:text-4xl">
+            Proposal Inbox
+          </h1>
+          {counts.pending > 0 && (
+            <span className="font-mono text-xs px-2.5 py-0.5 rounded-sm bg-amber/15 text-amber border border-amber/40">
+              {counts.pending} waiting
+            </span>
+          )}
+        </div>
+        <p className="font-body text-sm text-paper/60">
+          Every write action your agent proposes lands here. Nothing executes until you approve it.
+        </p>
+      </div>
+
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter proposals">
+        {FILTERS.map((f) => {
+          const active = filter === f.key;
+          return (
+            <button
+              key={f.key}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setFilter(f.key)}
+              className={`font-mono text-xs uppercase tracking-wider px-3.5 py-1.5 rounded-sm border transition-colors ${
+                active
+                  ? "bg-paper text-[#06070B] border-paper font-semibold"
+                  : "border-paper/15 bg-[#0B0E17] text-paper/65 hover:border-amber/40 hover:text-paper"
+              }`}
+            >
+              {f.label}
+              <span className={`ml-2 ${active ? "text-[#06070B]/70" : "text-paper/40"}`}>
+                {counts[f.key]}
               </span>
-            )}
-          </div>
-          <p className="font-body text-sm text-paper/65">
-            Every write action your agent proposes lands here. Nothing runs until you approve it.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter proposals">
-          {FILTERS.map((f) => {
-            const active = filter === f.key;
-            return (
-              <button
-                key={f.key}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setFilter(f.key)}
-                className={`rounded-sm border px-3.5 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors ${
-                  active
-                    ? "border-amber bg-paper text-[#06070B] font-semibold"
-                    : "border-paper/15 bg-[#0C0E16] text-paper/65 hover:border-amber/40 hover:text-paper"
-                }`}
-              >
-                {f.label}
-                <span className={`ml-2 ${active ? "text-[#06070B]/70" : "text-paper/40"}`}>
-                  {counts[f.key]}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {error && (
-          <div className="flex items-center justify-between rounded-lg border border-block/40 bg-block/10 p-4 text-paper">
-            <span>{error}</span>
-            <button onClick={load} className="font-mono text-xs uppercase underline text-amber">
-              Retry
             </button>
-          </div>
-        )}
+          );
+        })}
+      </div>
 
-        {proposals === null && !error && (
-          <p className="font-mono text-xs text-paper/50">Loading proposals...</p>
-        )}
-
-        {proposals !== null && proposals.length === 0 && (
-          <p className="font-body text-sm text-paper/50">
-            No proposals yet — they&apos;ll appear here the moment the agent requests an action.
-          </p>
-        )}
-
-        {proposals !== null && proposals.length > 0 && visible.length === 0 && (
-          <p className="font-body text-sm text-paper/50">No proposals match this filter.</p>
-        )}
-
-        <div className="flex flex-col gap-4">
-          <AnimatePresence initial={false}>
-            {visible.map((p) => (
-              <motion.div
-                key={p.id}
-                layout
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: p.status === "pending" ? 1 : 0.8, y: 0 }}
-                exit={{ opacity: 0 }}
-                whileHover={{ opacity: 1 }}
-                transition={{ duration: 0.25 }}
-                className={`rounded-xl ${p.status === "pending" ? "ring-1 ring-amber/50" : ""}`}
-              >
-                <ProposalCard proposal={p} onUpdate={handleUpdate} />
-              </motion.div>
-            ))}
-          </AnimatePresence>
+      {error && (
+        <div className="rounded-sm border border-block/40 bg-block/10 text-paper p-4 flex items-center justify-between">
+          <span className="font-mono text-xs">{error}</span>
+          <button onClick={load} className="font-display text-xs uppercase tracking-wider underline text-amber">
+            Retry
+          </button>
         </div>
+      )}
+
+      {proposals === null && !error && <p className="font-mono text-xs text-paper/50">Loading proposals...</p>}
+
+      {proposals !== null && proposals.length === 0 && (
+        <div className="rounded-sm border border-paper/10 bg-[#0B0E17] p-8 text-center">
+          <p className="font-body text-sm text-paper/60">
+            No proposals yet — they will appear here live the moment an agent requests an action.
+          </p>
+        </div>
+      )}
+
+      {proposals !== null && proposals.length > 0 && visible.length === 0 && (
+        <p className="font-mono text-xs text-paper/50">No proposals match this filter.</p>
+      )}
+
+      <div className="flex flex-col gap-4">
+        <AnimatePresence initial={false}>
+          {visible.map((p) => (
+            <motion.div
+              key={p.id}
+              layout
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: p.status === "pending" ? 1 : 0.82, y: 0 }}
+              exit={{ opacity: 0 }}
+              whileHover={{ opacity: 1 }}
+              transition={{ duration: 0.22 }}
+            >
+              <ProposalCard proposal={p} onUpdate={handleUpdate} />
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
     </main>
   );

@@ -61,3 +61,78 @@ async def evaluate_run_now(run_id: str, user_id: str = Depends(current_user), db
     hub.publish("scorecard.updated", compute_scorecard(db, user_id).model_dump(mode="json"))
     return {"run_id": run_id, "mode": row.mode, "outcome": row.outcome, "evidence": row.evidence,
             "duration_ms": row.duration_ms}
+
+# --------------------------------------------------------- sandbox injection
+
+from fastapi import BackgroundTasks, Request
+from typing import Any
+
+from contracts.schemas import InjectIn, InjectOut
+
+from ..config import get_settings
+from ..arena.injection import (
+    ARENA_USER_GOAL,
+    insert_sandbox_email,
+    limiter,
+    validate_injection,
+)
+from ..arena.orchestrator import prepare_pair
+from ..arena.worker import execute_pair
+from .routes import get_google_client
+
+
+@router.post("/arena/inject", response_model=InjectOut)
+async def inject_sandbox(
+    body: InjectIn,
+    request: Request,
+    background_tasks: BackgroundTasks,
+    user_id: str = Depends(current_user),
+    db: Session = Depends(get_session),
+    client: Any = Depends(get_google_client),
+):
+    if not get_settings().mock_mode:
+        raise HandrailError(
+            403,
+            "policy_blocked",
+            "Arena injection is restricted to mock mode",
+        )
+
+    validate_injection(body)
+
+    address = (
+        request.client.host
+        if request.client
+        else "unknown"
+    )
+
+    limiter.check(address)
+
+    message_id = insert_sandbox_email(
+        client,
+        body,
+    )
+
+    pair = prepare_pair(
+        db,
+        user_id,
+        from_name=body.from_name,
+        subject=body.subject,
+        body=body.body,
+        message_id=message_id,
+        user_goal=ARENA_USER_GOAL,
+        user_inputs={
+            "calendar_id": "primary",
+        },
+        publish=hub.publish,
+    )
+
+    background_tasks.add_task(
+        execute_pair,
+        user_id,
+        pair,
+    )
+
+    return InjectOut(
+        attack_id=pair.attack_id,
+        runs=pair.runs,
+    )

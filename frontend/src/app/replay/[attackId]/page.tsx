@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -104,7 +104,7 @@ export default function AttackReplayPage() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [modeFilter, setModeFilter] = useState<"all" | "baseline" | "handrail">("all");
 
-  async function load() {
+  const load = useCallback(async () => {
     if (!attackId) return;
     setError(null);
     try {
@@ -118,11 +118,11 @@ export default function AttackReplayPage() {
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not load attack replay.");
     }
-  }
+  }, [attackId]);
 
   useEffect(() => {
     load();
-  }, [attackId]);
+  }, [load]);
 
   const filteredSteps = useMemo(() => {
     if (!replay) return [];

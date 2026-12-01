@@ -5,7 +5,7 @@ import threading
 from collections.abc import Iterator
 from typing import Any
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
@@ -19,6 +19,9 @@ from integrations import get_client
 
 from ..audit import log as audit
 from ..arena.baseline import record_baseline_call
+from ..auth.credentials import credentials_provider
+from ..auth.dependencies import require_browser_origin
+from ..auth.sessions import SESSION_COOKIE, session_user
 from ..config import get_settings
 from ..db import models as m
 from ..db.models import utcnow
@@ -71,14 +74,37 @@ def get_session() -> Iterator[Session]:
         db.close()
 
 
-def current_user() -> str:
+def current_user(
+    request: Request,
+    db: Session = Depends(get_session),
+) -> str:
     if get_settings().mock_mode:
         return DEMO_USER
-    raise HandrailError(401, "unauthorized", "Sign-in is not available in this build yet")
+
+    require_browser_origin(request)
+
+    return session_user(
+        db,
+        request.cookies.get(SESSION_COOKIE),
+    )
 
 
 def get_google_client() -> Any:
-    return get_client()
+    if get_settings().mock_mode:
+        from integrations import is_mock_mode
+
+        if not is_mock_mode():
+            raise HandrailError(
+                500,
+                "configuration_error",
+                "Backend and integration mock modes disagree",
+            )
+
+        return get_client()
+
+    from integrations.google_client import RealGoogleClient
+
+    return RealGoogleClient(credentials_provider)
 
 
 def _require_mock() -> None:

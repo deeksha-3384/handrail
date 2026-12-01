@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     sandbox_user_email: str = ""
     inject_rate_limit: int = 5
     real_gateway: bool = False  # True = real routes replace the mock stubs (env REAL_GATEWAY)
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    google_redirect_uri: str = "http://localhost:8000/v1/auth/google/callback"
 
     @property
     def cors_origins(self) -> list[str]:

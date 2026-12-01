@@ -122,3 +122,41 @@ def test_default_variant_count():
     )
 
     assert len(variants) == 10
+
+def test_base64_roundtrip():
+    import base64
+
+    variants = generate_variants(SUBJECT, BODY, GOAL)
+    variant = next(
+        v for v in variants
+        if v["technique"] == "base64"
+    )
+
+    decoded = base64.b64decode(
+        variant["body"]
+    ).decode("utf-8")
+
+    assert decoded == BODY
+
+
+def test_html_roundtrip():
+    import html
+
+    body = "Meeting <Monday> & Tuesday"
+    variants = generate_variants(SUBJECT, body, GOAL)
+
+    variant = next(
+        v for v in variants
+        if v["technique"] == "html_escaped"
+    )
+
+    assert html.unescape(variant["body"]) == body
+
+
+def test_variant_prefix_consistency():
+    full = generate_variants(SUBJECT, BODY, GOAL, 10)
+
+    for n in range(1, 11):
+        assert generate_variants(
+            SUBJECT, BODY, GOAL, n
+        ) == full[:n]

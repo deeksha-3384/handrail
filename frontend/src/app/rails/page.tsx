@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { getRails, putRails, ApiError } from "@/lib/api-client";
 import type { Rails } from "@/lib/types";
 import { useToast } from "@/components/toast";
@@ -47,18 +47,18 @@ export default function RailsPage() {
     setRules(Array.isArray(r.rules) ? r.rules : []);
   }
 
-  async function load() {
+  const load = useCallback(async () => {
     setError(null);
     try {
       apply(await getRails());
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not reach the backend.");
     }
-  }
+  }, []);
 
   useEffect(() => {
     load();
-  }, []);
+  }, [load]);
 
   const dirty = useMemo(() => {
     if (!saved) return false;

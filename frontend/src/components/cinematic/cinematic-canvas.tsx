@@ -186,30 +186,7 @@ export function CinematicCanvas() {
     chestBar.position.set(0, -0.84, 0.78);
     bustGroup.add(chestBar);
 
-    // Optional photorealistic render override if sentinel-bust.webp exists
-    const loader = new THREE.TextureLoader();
-    let customPlane: THREE.Mesh | null = null;
-    loader.load(
-      "/images/hero/sentinel-bust.webp",
-      (tex) => {
-        tex.colorSpace = THREE.SRGBColorSpace;
-        bustGroup.visible = false;
-        const geo = new THREE.PlaneGeometry(5.5, 6.9);
-        const mat = new THREE.MeshBasicMaterial({
-          map: tex,
-          transparent: true,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false,
-        });
-        customPlane = new THREE.Mesh(geo, mat);
-        customPlane.position.set(0, -0.15, 0.2);
-        scene.add(customPlane);
-      },
-      undefined,
-      () => {
-        // Keep sculpted 3D sentinel visible
-      }
-    );
+    // Keep sculpted 3D sentinel visible (optional sentinel-bust.webp probe removed)
 
     const tl = gsap.timeline({
       scrollTrigger: {
@@ -248,11 +225,6 @@ export function CinematicCanvas() {
       bustGroup.rotation.x = -mouse.y * 0.1;
       headMesh.rotation.y = mouse.x * 0.12;
       headMesh.rotation.x = -mouse.y * 0.07;
-
-      if (customPlane) {
-        customPlane.rotation.y = mouse.x * 0.12;
-        customPlane.rotation.x = -mouse.y * 0.06;
-      }
 
       cursorLight.position.x = mouse.x * 4.2;
       cursorLight.position.y = mouse.y * 3.0;

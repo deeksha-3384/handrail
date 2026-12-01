@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -85,7 +85,7 @@ export default function ProvenanceLensPage() {
   const [selectedNode, setSelectedNode] = useState<ProvenanceNode | null>(null);
   const [selectedEdge, setSelectedEdge] = useState<ProvenanceEdge | null>(null);
 
-  async function load() {
+  const load = useCallback(async () => {
     if (!proposalId) return;
     setError(null);
     try {
@@ -98,11 +98,11 @@ export default function ProvenanceLensPage() {
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not load provenance graph.");
     }
-  }
+  }, [proposalId]);
 
   useEffect(() => {
     load();
-  }, [proposalId]);
+  }, [load]);
 
   const { flowNodes, flowEdges, cutCount } = useMemo(() => {
     if (!graph) {

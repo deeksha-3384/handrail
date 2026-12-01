@@ -172,6 +172,39 @@ def create_app(
     app = FastAPI(title="Handrail Agent Service")
     app.state.settings = settings
 
+    @app.middleware("http")
+    async def authenticate_agent(request: Request, call_next):
+        from hmac import compare_digest
+
+        protected = {
+            "/agent/run",
+            "/agent/mutate",
+        }
+
+        if request.url.path.rstrip("/") in protected:
+            expected = settings.agent_service_key
+            supplied = request.headers.get("X-Agent-Key", "")
+
+            if not expected:
+                return _error(
+                    503,
+                    "service_unavailable",
+                    "Agent authentication is not configured.",
+                )
+
+            if not compare_digest(
+                supplied.encode("utf-8"),
+                expected.encode("utf-8"),
+            ):
+                return _error(
+                    401,
+                    "unauthorized",
+                    "Invalid or missing agent service key.",
+                )
+
+        return await call_next(request)
+
+
     @app.exception_handler(RequestValidationError)
     async def on_invalid_request(
         _: Request,

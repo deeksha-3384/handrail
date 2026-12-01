@@ -10,7 +10,26 @@ from .errors import STATUS_TO_CODE, HandrailError, error_response
 
 settings = get_settings()
 
-app = FastAPI(title="Handrail Backend", version="1.1.0")
+import os
+
+_mcp_enabled = (
+    os.getenv("HANDRAIL_MCP_ENABLED") == "true"
+    and settings.mock_mode
+    and settings.real_gateway
+    and settings.app_env == "local"
+)
+
+if _mcp_enabled:
+    from .mcp_gateway import mcp_app, mcp_lifespan
+
+    app = FastAPI(
+        title="Handrail Backend",
+        version="1.1.0",
+        lifespan=mcp_lifespan,
+    )
+    app.mount("/external", mcp_app)
+else:
+    app = FastAPI(title="Handrail Backend", version="1.1.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -22,6 +41,16 @@ app.add_middleware(
 
 @app.middleware("http")
 async def restrict_agent_requests(request: Request, call_next):
+    if _mcp_enabled:
+        path = request.url.path.rstrip("/")
+        if path != "/external/mcp":
+            if "Authorization" in request.headers:
+                return error_response(
+                    403,
+                    "policy_blocked",
+                    "External credentials cannot authorize REST operations",
+                )
+
     if "X-Agent-Key" in request.headers:
         path = request.url.path.rstrip("/")
 

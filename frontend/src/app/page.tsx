@@ -1,13 +1,13 @@
+import { Preloader } from "@/components/preloader";
+import { CursorGlow } from "@/components/cursor-glow";
+import { LandingExperience } from "@/components/cinematic/landing-experience";
+
 export default function Home() {
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center gap-4 px-6 text-center">
-      <h1 className="font-display text-4xl md:text-6xl text-paper">
-        Let your agent act. Hold the rail.
-      </h1>
-      <p className="font-body text-paper/70 max-w-xl">
-        Handrail frontend scaffold — design tokens and fonts wired up. Real pages coming next.
-      </p>
-      <span className="font-mono text-sm text-amber">scaffold ready ✓</span>
+    <main className="min-h-screen bg-[#06070B] text-paper">
+      <Preloader />
+      <CursorGlow />
+      <LandingExperience />
     </main>
   );
 }

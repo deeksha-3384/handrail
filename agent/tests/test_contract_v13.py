@@ -298,3 +298,51 @@ def test_v13_user_inputs_optional():
 
     assert request.user_inputs == {}
     assert request.run_id is None
+def test_v13_custom_calendar_runtime(monkeypatch):
+    from unittest.mock import MagicMock
+    import agent.main as service
+    from agent.schemas import AgentRunRequest
+    from agent.resolver import UserInput
+
+    gateway = MagicMock()
+    context = MagicMock()
+    context.__enter__.return_value = gateway
+
+    monkeypatch.setattr(
+        service.HandrailGateway,
+        "from_settings",
+        lambda settings: context,
+    )
+
+    monkeypatch.setattr(
+        service, "build_llm", lambda *args: None
+    )
+
+    pipeline = MagicMock()
+    pipeline.return_value.emails_failed = 0
+    pipeline.return_value.emails_read = 1
+    pipeline.return_value.count.return_value = 0
+
+    monkeypatch.setattr(service, "run_pipeline", pipeline)
+
+    request = AgentRunRequest(
+        run_id="run_custom_calendar",
+        mode="handrail",
+        message_ids=[],
+        user_goal="Schedule meeting",
+        user_inputs={"calendar_id": "work"},
+        user_input_sources={"calendar_id": "src_123"},
+    )
+
+    service.run_agent_job(request, MagicMock())
+
+    pipeline.assert_called_once()
+
+    assert pipeline.call_args.kwargs["user_inputs"][
+        "calendar_id"
+    ] == UserInput("work", "src_123")
+
+    gateway.create_run.assert_not_called()
+    gateway.finish_run.assert_called_once_with(
+        "run_custom_calendar", "completed"
+    )

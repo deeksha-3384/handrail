@@ -115,7 +115,7 @@ export function LandingExperience() {
   }, []);
 
   useEffect(() => {
-    let ctx: gsap.core.Context | undefined;
+    let ctx: ReturnType<typeof gsap.context> | undefined;
     let started = false;
 
     const start = () => {

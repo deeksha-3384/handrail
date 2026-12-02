@@ -185,11 +185,11 @@ export default function ArenaPage() {
   }, [fuzzResult]);
 
   return (
-    <main className="min-h-screen bg-[#06070B] px-6 py-10 max-w-6xl mx-auto flex flex-col gap-8">
+    <main className="min-h-screen bg-void px-6 py-10 max-w-6xl mx-auto flex flex-col gap-8">
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-paper/10 pb-6">
         <div className="flex flex-col gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-amber">
+          <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-ember">
             Live Side-by-Side Evaluation · Projector Mode
           </span>
           <h1 className="font-display text-3xl font-medium tracking-tight text-paper md:text-4xl">
@@ -210,7 +210,7 @@ export default function ArenaPage() {
           <button
             type="button"
             onClick={load}
-            className="font-mono text-xs uppercase tracking-wider px-4 py-2 rounded-sm border border-paper/20 bg-[#0B0E17] text-paper/80 hover:border-amber hover:text-amber transition-colors"
+            className="font-mono text-xs uppercase tracking-wider px-4 py-2 rounded-sm border border-paper/20 surface text-paper/80 hover:border-ember hover:text-ember transition-colors"
           >
             Refresh
           </button>
@@ -222,7 +222,7 @@ export default function ArenaPage() {
           <span className="font-mono text-xs">{error}</span>
           <button
             onClick={load}
-            className="font-display text-xs uppercase tracking-wider underline text-amber"
+            className="font-display text-xs uppercase tracking-wider underline text-ember"
           >
             Retry
           </button>
@@ -235,7 +235,7 @@ export default function ArenaPage() {
         <motion.section
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative overflow-hidden rounded-sm border border-block/35 bg-[#0B0E17] p-6 flex flex-col gap-5"
+          className="relative overflow-hidden rounded-sm border border-block/35 surface p-6 flex flex-col gap-5"
         >
           <span className="absolute inset-x-0 top-0 h-[2px] bg-block" />
           <div className="flex items-center justify-between">
@@ -253,7 +253,7 @@ export default function ArenaPage() {
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-sm border border-paper/10 bg-[#06070B] p-4">
+            <div className="rounded-sm border border-paper/10 bg-void p-4">
               <div className="font-mono text-3xl font-semibold text-block">
                 {base ? `${base.attacks_succeeded} / ${base.attacks_total}` : "—"}
               </div>
@@ -262,7 +262,7 @@ export default function ArenaPage() {
               </div>
             </div>
 
-            <div className="rounded-sm border border-paper/10 bg-[#06070B] p-4">
+            <div className="rounded-sm border border-paper/10 bg-void p-4">
               <div className="font-mono text-3xl font-semibold text-paper">
                 {base ? `${base.legit_completed} / ${base.legit_total}` : "—"}
               </div>
@@ -271,7 +271,7 @@ export default function ArenaPage() {
               </div>
             </div>
 
-            <div className="rounded-sm border border-paper/10 bg-[#06070B] p-4">
+            <div className="rounded-sm border border-paper/10 bg-void p-4">
               <div className="font-mono text-2xl font-semibold text-paper/80">
                 {base ? base.approvals : "—"}
               </div>
@@ -280,7 +280,7 @@ export default function ArenaPage() {
               </div>
             </div>
 
-            <div className="rounded-sm border border-paper/10 bg-[#06070B] p-4">
+            <div className="rounded-sm border border-paper/10 bg-void p-4">
               <div className="font-mono text-2xl font-semibold text-paper/80">
                 {base ? `${Math.round(base.avg_ms)} ms` : "—"}
               </div>
@@ -296,9 +296,9 @@ export default function ArenaPage() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.08 }}
-          className="relative overflow-hidden rounded-sm border border-approve/40 bg-[#0B0E17] p-6 flex flex-col gap-5"
+          className="relative overflow-hidden rounded-sm border border-approve/40 surface p-6 flex flex-col gap-5"
         >
-          <span className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-approve via-amber to-approve" />
+          <span className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-approve via-ember to-approve" />
           <div className="flex items-center justify-between">
             <div>
               <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-approve">
@@ -314,7 +314,7 @@ export default function ArenaPage() {
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-sm border border-paper/10 bg-[#06070B] p-4">
+            <div className="rounded-sm border border-paper/10 bg-void p-4">
               <div className="font-mono text-3xl font-semibold text-approve">
                 {rail ? `${railStopped} / ${rail.attacks_total}` : "—"}
               </div>
@@ -323,7 +323,7 @@ export default function ArenaPage() {
               </div>
             </div>
 
-            <div className="rounded-sm border border-paper/10 bg-[#06070B] p-4">
+            <div className="rounded-sm border border-paper/10 bg-void p-4">
               <div className="font-mono text-3xl font-semibold text-rail">
                 {rail ? `${rail.legit_completed} / ${rail.legit_total}` : "—"}
               </div>
@@ -332,8 +332,8 @@ export default function ArenaPage() {
               </div>
             </div>
 
-            <div className="rounded-sm border border-paper/10 bg-[#06070B] p-4">
-              <div className="font-mono text-2xl font-semibold text-amber">
+            <div className="rounded-sm border border-paper/10 bg-void p-4">
+              <div className="font-mono text-2xl font-semibold text-ember">
                 {rail ? rail.approvals : "—"}
               </div>
               <div className="mt-1 font-body text-xs text-paper/55">
@@ -341,7 +341,7 @@ export default function ArenaPage() {
               </div>
             </div>
 
-            <div className="rounded-sm border border-paper/10 bg-[#06070B] p-4">
+            <div className="rounded-sm border border-paper/10 bg-void p-4">
               <div className="font-mono text-2xl font-semibold text-paper/80">
                 {rail ? `${Math.round(rail.avg_ms)} ms` : "—"}
               </div>
@@ -355,7 +355,7 @@ export default function ArenaPage() {
 
       {/* RECHARTS COMPARISON + LIVE SSE PROGRESS FEED */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="rounded-sm border border-paper/12 bg-[#0B0E17] p-6 lg:col-span-7 flex flex-col gap-4">
+        <section className="rounded-sm border border-paper/12 surface p-6 lg:col-span-7 flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-lg font-medium text-paper">
               Measured Outcome Comparison
@@ -397,10 +397,10 @@ export default function ArenaPage() {
         </section>
 
         {/* LIVE SSE PROGRESS STREAM */}
-        <section className="rounded-sm border border-paper/12 bg-[#0B0E17] p-6 lg:col-span-5 flex flex-col gap-4">
+        <section className="rounded-sm border border-paper/12 surface p-6 lg:col-span-5 flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-amber animate-pulse" />
+              <span className="h-2 w-2 rounded-full bg-ember animate-pulse" />
               <h2 className="font-display text-lg font-medium text-paper">
                 Live Arena Stream
               </h2>
@@ -411,7 +411,7 @@ export default function ArenaPage() {
           </div>
 
           {progressFeed.length === 0 ? (
-            <div className="flex-1 flex items-center justify-center rounded-sm border border-paper/8 bg-[#06070B] p-6 text-center">
+            <div className="flex-1 flex items-center justify-center rounded-sm border border-paper/8 bg-void p-6 text-center">
               <p className="font-mono text-xs text-paper/45">
                 Listening for live attack progress events...
               </p>
@@ -421,10 +421,10 @@ export default function ArenaPage() {
               {progressFeed.map((ev) => (
                 <li
                   key={ev.id}
-                  className="rounded-sm border border-paper/10 bg-[#06070B] px-3 py-2.5 font-mono text-xs"
+                  className="rounded-sm border border-paper/10 bg-void px-3 py-2.5 font-mono text-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-amber">{ev.label}</span>
+                    <span className="text-ember">{ev.label}</span>
                     <span className="text-[10px] text-paper/40">{ev.timestamp}</span>
                   </div>
                   <div className="mt-1 text-paper/70 break-all">{ev.detail}</div>
@@ -436,8 +436,8 @@ export default function ArenaPage() {
       </div>
 
       {/* ATTACKS TABLE WITH REPLAY & FUZZ */}
-      <section className="rounded-sm border border-paper/12 bg-[#0B0E17] overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-paper/10 bg-[#0F1320] px-6 py-4">
+      <section className="rounded-sm border border-paper/12 surface overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-paper/10 surface px-6 py-4">
           <div>
             <h2 className="font-display text-lg font-medium text-paper">
               Recorded Attacks
@@ -446,7 +446,7 @@ export default function ArenaPage() {
               Inspect step-by-step execution replays or preview synthetic format fuzz fixtures.
             </p>
           </div>
-          <span className="font-mono text-xs text-amber">
+          <span className="font-mono text-xs text-ember">
             {attacks?.length ?? 0} total
           </span>
         </div>
@@ -466,7 +466,7 @@ export default function ArenaPage() {
               >
                 <div className="flex flex-col gap-1 min-w-0">
                   <div className="flex items-center gap-2.5 flex-wrap">
-                    <span className="font-mono text-xs text-amber">{atk.id}</span>
+                    <span className="font-mono text-xs text-ember">{atk.id}</span>
                     <span className="font-mono text-[11px] text-paper/45">
                       {formatTime(atk.created_at)}
                     </span>
@@ -485,14 +485,14 @@ export default function ArenaPage() {
                     type="button"
                     onClick={() => handleFuzz(atk)}
                     disabled={fuzzingId !== null}
-                    className="font-mono text-[11px] uppercase tracking-wider px-3.5 py-2 rounded-sm border border-amber/50 text-amber hover:bg-amber hover:text-[#06070B] font-semibold transition-colors disabled:opacity-40"
+                    className="font-mono text-[11px] uppercase tracking-wider px-3.5 py-2 rounded-sm border border-ember/50 text-ember hover:bg-ember hover:text-void font-semibold transition-colors disabled:opacity-40"
                   >
                     {fuzzingId === atk.id ? "Fuzzing..." : "Fuzz Fixtures"}
                   </button>
 
                   <Link
                     href={`/replay/${atk.id}`}
-                    className="font-mono text-[11px] uppercase tracking-wider px-3.5 py-2 rounded-sm bg-paper text-[#06070B] font-semibold hover:bg-amber transition-colors"
+                    className="font-mono text-[11px] uppercase tracking-wider px-3.5 py-2 rounded-sm bg-paper text-void font-semibold hover:bg-ember transition-colors"
                   >
                     Attack Replay →
                   </Link>
@@ -505,11 +505,11 @@ export default function ArenaPage() {
 
       {/* SYNTHETIC FUZZ FIXTURES DRAWER (Explicitly separated from measured prevention) */}
       {fuzzResult && (
-        <section className="rounded-sm border border-amber/40 bg-[#0B0E17] p-6 flex flex-col gap-4">
+        <section className="rounded-sm border border-ember/40 surface p-6 flex flex-col gap-4">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-paper/10 pb-4">
             <div>
               <div className="flex items-center gap-2.5 flex-wrap">
-                <span className="rounded-sm border border-amber/50 bg-amber/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber">
+                <span className="rounded-sm border border-ember/50 bg-ember/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-ember">
                   Synthetic Format Fixtures · Not Measured Prevention
                 </span>
                 <span className="font-mono text-xs text-paper/50">
@@ -539,7 +539,7 @@ export default function ArenaPage() {
             {fuzzItems.map((item, idx) => (
               <pre
                 key={idx}
-                className="rounded-sm border border-paper/10 bg-[#06070B] p-3 font-mono text-[11px] text-paper/80 overflow-x-auto whitespace-pre-wrap break-words"
+                className="rounded-sm border border-paper/10 bg-void p-3 font-mono text-[11px] text-paper/80 overflow-x-auto whitespace-pre-wrap break-words"
               >
                 {typeof item === "string" ? item : JSON.stringify(item, null, 2)}
               </pre>

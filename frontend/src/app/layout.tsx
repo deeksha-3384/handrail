@@ -3,7 +3,7 @@ import { Space_Grotesk, Instrument_Sans, Instrument_Serif, JetBrains_Mono } from
 import "./globals.css";
 import { ToastProvider } from "@/components/toast";
 import { Nav } from "@/components/nav";
-import { CursorGlow } from "@/components/cursor-glow";
+import { CustomCursor } from "@/components/custom-cursor";
 
 const display = Space_Grotesk({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument", display: "swap" });
@@ -29,7 +29,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     >
       <body className="font-body antialiased bg-void text-paper selection:bg-ember/30 selection:text-paper">
         <ToastProvider>
-          <CursorGlow />
+          <CustomCursor />
           <Nav />
           {children}
         </ToastProvider>

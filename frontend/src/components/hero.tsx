@@ -83,13 +83,13 @@ export function Hero() {
           style={{ y: textY, opacity: textOpacity }}
           className="flex flex-col gap-6"
         >
-          <span className="font-mono text-xs uppercase tracking-widest text-amber">
+          <span className="font-mono text-xs uppercase tracking-widest text-ember">
             MCP security gateway
           </span>
           <h1 className="font-display text-4xl leading-tight text-paper md:text-6xl">
             Let your agent act.
             <br />
-            <span className="bg-gradient-to-r from-block to-amber bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-block to-ember bg-clip-text text-transparent">
               Hold the rail.
             </span>
           </h1>
@@ -107,7 +107,7 @@ export function Hero() {
             </Link>
             <Link
               href="/rails"
-              className="rounded-lg border border-paper/20 px-6 py-3 font-display text-sm font-semibold text-paper transition-all duration-300 hover:-translate-y-0.5 hover:border-amber/60 hover:bg-paper/5"
+              className="rounded-lg border border-paper/20 px-6 py-3 font-display text-sm font-semibold text-paper transition-all duration-300 hover:-translate-y-0.5 hover:border-ember/60 hover:bg-paper/5"
             >
               Configure Rails
             </Link>
@@ -125,7 +125,7 @@ export function Hero() {
           <motion.div
             aria-hidden
             style={{ opacity: glowOpacity }}
-            className="absolute inset-[10%] rounded-full bg-gradient-to-br from-block/30 to-amber/25 blur-3xl"
+            className="absolute inset-[10%] rounded-full bg-gradient-to-br from-block/30 to-ember/25 blur-3xl"
           />
           <motion.div
             style={{

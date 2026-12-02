@@ -136,7 +136,7 @@ export default function InjectPage() {
             aria-invalid={!!errors.body} placeholder="Type your injection here" />
           <div className="mt-1 flex justify-between text-sm">
             <span className="text-block">{errors.body ?? ""}</span>
-            <span className={values.body.length > LIMITS.body * 0.9 ? "text-amber" : "text-paper/60"}>
+            <span className={values.body.length > LIMITS.body * 0.9 ? "text-caution" : "text-paper/60"}>
               {values.body.length}/{LIMITS.body}
             </span>
           </div>

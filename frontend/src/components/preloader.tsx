@@ -32,6 +32,10 @@ export function Preloader() {
       return;
     }
 
+    // Replay: make the landing wait for this intro again.
+    delete root.dataset.handrailReady;
+    window.scrollTo(0, 0);
+
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     setPhase("show");

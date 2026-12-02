@@ -38,7 +38,7 @@ const UNDO_CLASS_UI: Record<UndoClass, { label: string; style: string }> = {
   },
   conditional: {
     label: "Conditional Undo",
-    style: "border-amber/40 bg-amber/10 text-amber",
+    style: "border-caution/40 bg-caution/10 text-caution",
   },
   irreversible: {
     label: "Irreversible",
@@ -171,10 +171,10 @@ export default function TimelinePage() {
   }, [proposals]);
 
   return (
-    <main className="min-h-screen bg-[#06070B] px-6 py-10 max-w-5xl mx-auto flex flex-col gap-6">
+    <main className="min-h-screen bg-void px-6 py-10 max-w-5xl mx-auto flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-paper/10 pb-6">
         <div className="flex flex-col gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-amber">
+          <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-ember">
             Execution Ledger · Rollback Control
           </span>
           <h1 className="font-display text-3xl font-medium tracking-tight text-paper md:text-4xl">
@@ -187,13 +187,13 @@ export default function TimelinePage() {
         </div>
 
         <div className="flex flex-col items-end gap-3">
-          <div className="flex rounded-sm border border-paper/15 bg-[#0B0E17] p-1">
+          <div className="flex rounded-sm border border-paper/15 surface p-1">
             <button
               type="button"
               onClick={() => setTab("runs")}
               className={`px-3.5 py-1.5 rounded-sm font-mono text-xs uppercase tracking-wider transition-colors ${
                 tab === "runs"
-                  ? "bg-paper text-[#06070B] font-semibold"
+                  ? "bg-paper text-void font-semibold"
                   : "text-paper/60 hover:text-paper"
               }`}
             >
@@ -204,7 +204,7 @@ export default function TimelinePage() {
               onClick={() => setTab("audit")}
               className={`px-3.5 py-1.5 rounded-sm font-mono text-xs uppercase tracking-wider transition-colors ${
                 tab === "audit"
-                  ? "bg-paper text-[#06070B] font-semibold"
+                  ? "bg-paper text-void font-semibold"
                   : "text-paper/60 hover:text-paper"
               }`}
             >
@@ -218,7 +218,7 @@ export default function TimelinePage() {
                 type="checkbox"
                 checked={simulateConflict}
                 onChange={(e) => setSimulateConflict(e.target.checked)}
-                className="accent-amber"
+                className="accent-ember"
               />
               <span>Simulate undo conflict (mock)</span>
             </label>
@@ -231,7 +231,7 @@ export default function TimelinePage() {
           <span className="font-mono text-xs">{error}</span>
           <button
             onClick={load}
-            className="font-display text-xs uppercase tracking-wider underline text-amber"
+            className="font-display text-xs uppercase tracking-wider underline text-ember"
           >
             Retry
           </button>
@@ -245,7 +245,7 @@ export default function TimelinePage() {
       {tab === "runs" && proposals !== null && (
         <div className="flex flex-col gap-6">
           {groupedRuns.length === 0 ? (
-            <div className="rounded-sm border border-paper/10 bg-[#0B0E17] p-8 text-center">
+            <div className="rounded-sm border border-paper/10 surface p-8 text-center">
               <p className="font-body text-sm text-paper/60">
                 No runs recorded yet. Actions approved or blocked in the Proposal Inbox will appear here.
               </p>
@@ -254,11 +254,11 @@ export default function TimelinePage() {
             groupedRuns.map(({ runId, items, canUndoRun }) => (
               <section
                 key={runId}
-                className="rounded-sm border border-paper/12 bg-[#0B0E17] overflow-hidden"
+                className="rounded-sm border border-paper/12 surface overflow-hidden"
               >
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-paper/10 bg-[#0F1320] px-5 py-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-paper/10 surface px-5 py-3.5">
                   <div className="flex items-center gap-3">
-                    <span className="h-2 w-2 rounded-full bg-amber" />
+                    <span className="h-2 w-2 rounded-full bg-ember" />
                     <span className="font-mono text-xs font-semibold text-paper">
                       {runId}
                     </span>
@@ -271,7 +271,7 @@ export default function TimelinePage() {
                     type="button"
                     onClick={() => handleUndoRun(runId)}
                     disabled={!canUndoRun || busyId !== null}
-                    className="font-mono text-[11px] uppercase tracking-wider px-3.5 py-1.5 rounded-sm border border-amber/50 text-amber hover:bg-amber hover:text-[#06070B] font-semibold transition-colors disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-amber"
+                    className="font-mono text-[11px] uppercase tracking-wider px-3.5 py-1.5 rounded-sm border border-ember/50 text-ember hover:bg-ember hover:text-void font-semibold transition-colors disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-ember"
                   >
                     {busyId === runId ? "Rolling back..." : "Undo Entire Run"}
                   </button>
@@ -327,7 +327,7 @@ export default function TimelinePage() {
                             <span>{p.rule_id}</span>
                             <Link
                               href={`/lens/${p.id}`}
-                              className="text-paper/65 hover:text-amber transition-colors"
+                              className="text-paper/65 hover:text-ember transition-colors"
                             >
                               Provenance Lens →
                             </Link>
@@ -344,7 +344,7 @@ export default function TimelinePage() {
                                 type="button"
                                 onClick={() => handleUndoProposal(p)}
                                 disabled={busyId !== null}
-                                className="font-mono text-[11px] uppercase tracking-wider px-3 py-1.5 rounded-sm border border-paper/25 text-paper/85 hover:border-amber hover:text-amber transition-colors disabled:opacity-40"
+                                className="font-mono text-[11px] uppercase tracking-wider px-3 py-1.5 rounded-sm border border-paper/25 text-paper/85 hover:border-ember hover:text-ember transition-colors disabled:opacity-40"
                               >
                                 {busyId === p.id ? "Undoing..." : "Undo Action"}
                               </button>
@@ -362,7 +362,7 @@ export default function TimelinePage() {
       )}
 
       {tab === "audit" && audit !== null && (
-        <section className="rounded-sm border border-paper/12 bg-[#0B0E17] overflow-hidden">
+        <section className="rounded-sm border border-paper/12 surface overflow-hidden">
           {audit.length === 0 ? (
             <div className="p-8 text-center font-body text-sm text-paper/60">
               No audit entries recorded yet.
@@ -371,7 +371,7 @@ export default function TimelinePage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-paper/10 bg-[#0F1320] font-mono text-[11px] uppercase tracking-wider text-paper/50">
+                  <tr className="border-b border-paper/10 surface font-mono text-[11px] uppercase tracking-wider text-paper/50">
                     <th className="px-4 py-3">Time</th>
                     <th className="px-4 py-3">Actor</th>
                     <th className="px-4 py-3">Action</th>
@@ -386,7 +386,7 @@ export default function TimelinePage() {
                         {formatTime(entry.created_at)}
                       </td>
                       <td className="px-4 py-3">
-                        <span className="rounded-sm border border-paper/15 bg-[#06070B] px-2 py-0.5 text-[11px] text-amber">
+                        <span className="rounded-sm border border-paper/15 bg-void px-2 py-0.5 text-[11px] text-ember">
                           {entry.actor}
                         </span>
                       </td>

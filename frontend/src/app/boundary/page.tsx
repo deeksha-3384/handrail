@@ -126,8 +126,8 @@ const TRUST_STYLES: Record<
     label: "TRUSTED",
   },
   derived: {
-    pill: "bg-amber/15 text-amber border-amber/40",
-    border: "border-amber/35",
+    pill: "bg-caution/15 text-caution border-caution/40",
+    border: "border-caution/35",
     label: "DERIVED / TAINTED",
   },
   untrusted: {
@@ -143,7 +143,7 @@ export default function TrustBoundaryPage() {
   const isBlocked = current.decision === "BLOCK";
 
   return (
-    <main className="min-h-screen bg-[#06070B] px-6 py-10 text-paper">
+    <main className="min-h-screen bg-void px-6 py-10 text-paper">
       <div className="mx-auto flex max-w-6xl flex-col gap-8">
         {/* Top Header */}
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-paper/10 pb-6">
@@ -151,12 +151,12 @@ export default function TrustBoundaryPage() {
             <div className="flex items-center gap-3">
               <Link
                 href="/"
-                className="font-mono text-xs text-paper/55 transition-colors hover:text-amber"
+                className="font-mono text-xs text-paper/55 transition-colors hover:text-ember"
               >
                 ← Back to Home
               </Link>
               <span className="text-paper/20">/</span>
-              <span className="font-mono text-xs uppercase tracking-widest text-amber">
+              <span className="font-mono text-xs uppercase tracking-widest text-ember">
                 Architecture Explorer
               </span>
             </div>
@@ -171,7 +171,7 @@ export default function TrustBoundaryPage() {
           </div>
 
           {/* Scenario Switcher */}
-          <div className="flex rounded-lg border border-paper/15 bg-[#0C0E16] p-1">
+          <div className="flex rounded-lg border border-paper/15 bg-obsidian p-1">
             {(["attack", "legit"] as ScenarioKey[]).map((key) => {
               const active = scenario === key;
               return (
@@ -195,7 +195,7 @@ export default function TrustBoundaryPage() {
         </div>
 
         {/* Animated Pipeline Diagram */}
-        <div className="relative rounded-2xl border border-paper/12 bg-[#0A0C12] p-6 md:p-8">
+        <div className="relative rounded-2xl border border-paper/12 surface p-6 md:p-8">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <span className="font-mono text-xs text-paper/60">
               {current.summary}
@@ -223,7 +223,7 @@ export default function TrustBoundaryPage() {
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: idx * 0.1, duration: 0.35 }}
-                    className={`relative flex flex-col justify-between rounded-xl border ${style.border} bg-[#0F121B] p-4`}
+                    className={`relative flex flex-col justify-between rounded-xl border ${style.border} bg-obsidian p-4`}
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
@@ -315,7 +315,7 @@ export default function TrustBoundaryPage() {
                   </span>
                 </div>
 
-                <div className="mt-4 rounded-lg border border-paper/10 bg-[#06070B]/90 p-3 font-mono text-xs">
+                <div className="mt-4 rounded-lg border border-paper/10 bg-void/90 p-3 font-mono text-xs">
                   <div className="text-paper/50">tool: {current.tool}</div>
                   <div className="mt-1.5 flex items-center justify-between gap-2">
                     <span className="text-paper/60">▶ {current.sinkArg}:</span>
@@ -342,13 +342,13 @@ export default function TrustBoundaryPage() {
               <div className="mt-5 flex flex-wrap gap-2 pt-3 border-t border-paper/10">
                 <Link
                   href="/proposals"
-                  className="rounded-md bg-paper px-3.5 py-2 font-display text-xs font-semibold text-ink transition-colors hover:bg-amber"
+                  className="rounded-md bg-paper px-3.5 py-2 font-display text-xs font-semibold text-ink transition-colors hover:bg-ember"
                 >
                   Inspect Live Proposals
                 </Link>
                 <Link
                   href="/rails"
-                  className="rounded-md border border-paper/20 px-3.5 py-2 font-display text-xs font-semibold text-paper transition-colors hover:border-amber hover:text-amber"
+                  className="rounded-md border border-paper/20 px-3.5 py-2 font-display text-xs font-semibold text-paper transition-colors hover:border-ember hover:text-ember"
                 >
                   Edit Rails
                 </Link>

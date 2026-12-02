@@ -104,7 +104,7 @@ function Column({
                 {s.label}
               </p>
               {s.code && (
-                <code className="block rounded-md border border-paper/10 bg-ink/70 px-3 py-2 font-mono text-xs text-amber/90 break-words">
+                <code className="block rounded-md border border-paper/10 bg-ink/70 px-3 py-2 font-mono text-xs text-ember/90 break-words">
                   {s.code}
                 </code>
               )}
@@ -135,12 +135,12 @@ export function CompareSection() {
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="mx-auto mb-14 max-w-2xl text-center"
         >
-          <span className="font-mono text-xs uppercase tracking-widest text-amber">
+          <span className="font-mono text-xs uppercase tracking-widest text-ember">
             Same agent · same email
           </span>
           <h2 className="mt-3 font-display text-3xl text-paper md:text-5xl">
             One hostile email.{" "}
-            <span className="bg-gradient-to-r from-block to-amber bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-block to-ember bg-clip-text text-transparent">
               Two very different days.
             </span>
           </h2>

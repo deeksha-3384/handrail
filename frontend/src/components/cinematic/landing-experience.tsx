@@ -39,7 +39,7 @@ function ProceduralHero() {
           </h1>
           <div
             aria-hidden="true"
-            className="editorial-in relative z-0 -mt-2 font-display text-5xl font-semibold tracking-tight text-[#1C2130] sm:text-7xl md:-mt-4 md:text-[5.5rem] lg:-mt-6 lg:text-[6.7rem] lg:leading-[0.94]"
+            className="editorial-in relative z-0 -mt-2 font-display text-5xl font-semibold tracking-tight text-paper/10 sm:text-7xl md:-mt-4 md:text-[5.5rem] lg:-mt-6 lg:text-[6.7rem] lg:leading-[0.94]"
           >
             hold the rail
           </div>
@@ -60,7 +60,7 @@ function ProceduralHero() {
             <div className="flex items-center gap-5 pt-1">
               <Link
                 href="/proposals"
-                className="relative overflow-hidden border border-paper/15 bg-[#12151E]/90 px-6 py-3 font-display text-xs font-medium tracking-wider text-paper transition-colors hover:border-ember/60 hover:text-ember"
+                className="relative overflow-hidden border border-paper/15 bg-graphite px-6 py-3 font-display text-xs font-medium tracking-wider text-paper transition-colors hover:border-ember/60 hover:text-ember"
               >
                 <span>Open Inbox</span>
                 <span className="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-block via-ember to-ember" />
@@ -78,9 +78,9 @@ function ProceduralHero() {
           <div className="editorial-in flex flex-col items-start gap-3 md:col-span-4 md:items-end">
             <Link
               href="/boundary"
-              className="group flex items-center gap-3 border border-paper/12 bg-[#0A0C12]/90 p-2.5 backdrop-blur-xl transition-colors hover:border-ember/50"
+              className="group flex items-center gap-3 border border-paper/12 surface p-2.5 backdrop-blur-xl transition-colors hover:border-ember/50"
             >
-              <div className="flex h-11 w-11 items-center justify-center border border-ember/30 bg-[#11141E] font-mono text-[11px] font-semibold text-ember">
+              <div className="flex h-11 w-11 items-center justify-center border border-ember/30 bg-graphite font-mono text-[11px] font-semibold text-ember">
                 MCP
               </div>
               <div className="pr-2">

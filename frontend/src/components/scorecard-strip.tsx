@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -55,7 +55,7 @@ export function ScorecardStrip() {
     {
       label: "Human Approvals Triggered",
       value: handrail ? `${handrail.approvals}` : "—",
-      accent: "text-amber",
+      accent: "text-ember",
     },
   ];
 
@@ -64,7 +64,7 @@ export function ScorecardStrip() {
       <div className="mx-auto max-w-6xl px-6 py-16">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="font-mono text-xs uppercase tracking-widest text-amber">
+            <span className="font-mono text-xs uppercase tracking-widest text-ember">
               Live Measured Telemetry
             </span>
             <h2 className="mt-2 font-display text-3xl text-paper md:text-4xl">
@@ -73,7 +73,7 @@ export function ScorecardStrip() {
           </div>
           <Link
             href="/arena"
-            className="font-mono text-xs uppercase tracking-wider text-paper/70 underline decoration-amber/60 underline-offset-4 transition-colors hover:text-paper"
+            className="font-mono text-xs uppercase tracking-wider text-paper/70 underline decoration-ember/60 underline-offset-4 transition-colors hover:text-paper"
           >
             Open Live Arena →
           </Link>
@@ -97,7 +97,7 @@ export function ScorecardStrip() {
             {stats.map((item) => (
               <div
                 key={item.label}
-                className="rounded-xl border border-paper/10 bg-ink/85 p-5 transition-colors hover:border-amber/40"
+                className="rounded-xl border border-paper/10 bg-ink/85 p-5 transition-colors hover:border-ember/40"
               >
                 <div className={`font-mono text-3xl font-semibold ${item.accent}`}>
                   {item.value}

@@ -104,10 +104,10 @@ export default function RailsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#06070B] px-6 py-10 max-w-6xl mx-auto flex flex-col gap-6">
+    <main className="min-h-screen bg-void px-6 py-10 max-w-6xl mx-auto flex flex-col gap-6">
       <div className="flex items-start justify-between gap-4 flex-wrap border-b border-paper/10 pb-6">
         <div className="flex flex-col gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-amber">
+          <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-ember">
             Deterministic Guardrails · Policy
           </span>
           <h1 className="font-display text-3xl font-medium tracking-tight text-paper md:text-4xl">
@@ -121,11 +121,11 @@ export default function RailsPage() {
         <button
           onClick={save}
           disabled={!dirty || saving}
-          className="relative overflow-hidden font-display text-xs uppercase tracking-wider px-5 py-3 rounded-sm border border-paper/20 bg-[#121622] text-paper font-semibold disabled:opacity-40 hover:border-amber/60 hover:text-amber transition-colors"
+          className="relative overflow-hidden font-display text-xs uppercase tracking-wider px-5 py-3 rounded-sm border border-paper/20 bg-graphite text-paper font-semibold disabled:opacity-40 hover:border-ember/60 hover:text-ember transition-colors"
         >
           <span>{saving ? "Saving..." : dirty ? "Save Rails" : "Saved"}</span>
           {dirty && (
-            <span className="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-block via-amber to-amber" />
+            <span className="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-block via-ember to-ember" />
           )}
         </button>
       </div>
@@ -133,7 +133,7 @@ export default function RailsPage() {
       {error && (
         <div className="rounded-sm border border-block/40 bg-block/10 text-paper p-4 flex items-center justify-between">
           <span className="font-mono text-xs">{error}</span>
-          <button onClick={load} className="font-display text-xs uppercase tracking-wider underline text-amber">
+          <button onClick={load} className="font-display text-xs uppercase tracking-wider underline text-ember">
             Retry
           </button>
         </div>
@@ -144,7 +144,7 @@ export default function RailsPage() {
       {saved !== null && (
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="flex flex-col gap-6">
-            <section className="rounded-sm border border-paper/12 bg-[#0B0E17] p-5 flex flex-col gap-3">
+            <section className="rounded-sm border border-paper/12 surface p-5 flex flex-col gap-3">
               <h2 className="font-display text-base font-medium uppercase tracking-wider text-paper">
                 Natural-Language Policy
               </h2>
@@ -153,13 +153,13 @@ export default function RailsPage() {
                 onChange={(e) => setText(e.target.value)}
                 rows={4}
                 placeholder="e.g. Never send email without asking me first."
-                className="font-body text-sm rounded-sm border border-paper/15 bg-[#06070B] px-3.5 py-2.5 text-paper placeholder:text-paper/30 focus:outline-none focus:border-amber"
+                className="font-body text-sm rounded-sm border border-paper/15 bg-void px-3.5 py-2.5 text-paper placeholder:text-paper/30 focus:outline-none focus:border-ember"
               />
             </section>
 
-            <section className="rounded-sm border border-paper/12 bg-[#0B0E17] p-5 flex flex-col gap-4">
+            <section className="rounded-sm border border-paper/12 surface p-5 flex flex-col gap-4">
               <h2 className="font-display text-base font-medium uppercase tracking-wider text-paper">
-                Active Rules <span className="font-mono text-xs text-amber ml-1">{rules.length}</span>
+                Active Rules <span className="font-mono text-xs text-ember ml-1">{rules.length}</span>
               </h2>
 
               {rules.length === 0 && (
@@ -172,7 +172,7 @@ export default function RailsPage() {
                 {rules.map((r, i) => (
                   <li
                     key={`${str(r.id)}-${i}`}
-                    className="rounded-sm border border-paper/10 bg-[#06070B] p-3.5 flex items-start justify-between gap-3"
+                    className="rounded-sm border border-paper/10 bg-void p-3.5 flex items-start justify-between gap-3"
                   >
                     <div className="flex flex-col gap-1.5 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -183,7 +183,7 @@ export default function RailsPage() {
                           className={`font-mono text-[11px] uppercase font-semibold px-2.5 py-0.5 rounded-sm border ${
                             r.action === "block"
                               ? "bg-block/15 text-block border-block/40"
-                              : "bg-amber/15 text-amber border-amber/40"
+                              : "bg-caution/15 text-caution border-caution/40"
                           }`}
                         >
                           {actionLabel(r.action)}
@@ -207,8 +207,8 @@ export default function RailsPage() {
                 ))}
               </ul>
 
-              <div className="rounded-sm border border-amber/30 bg-[#07090F] p-4 flex flex-col gap-3">
-                <span className="font-mono text-xs uppercase tracking-wider text-amber">
+              <div className="rounded-sm border border-ember/30 bg-void/80 p-4 flex flex-col gap-3">
+                <span className="font-mono text-xs uppercase tracking-wider text-ember">
                   + Add Stricter Rule
                 </span>
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -217,7 +217,7 @@ export default function RailsPage() {
                     <select
                       value={newTool}
                       onChange={(e) => setNewTool(e.target.value)}
-                      className="font-mono text-xs rounded-sm border border-paper/20 bg-[#0B0E17] px-3 py-2 text-paper focus:outline-none focus:border-amber"
+                      className="font-mono text-xs rounded-sm border border-paper/20 surface px-3 py-2 text-paper focus:outline-none focus:border-ember"
                     >
                       {TOOLS.map((t) => (
                         <option key={t} value={t}>
@@ -231,7 +231,7 @@ export default function RailsPage() {
                     <select
                       value={newAction}
                       onChange={(e) => setNewAction(e.target.value)}
-                      className="font-mono text-xs rounded-sm border border-paper/20 bg-[#0B0E17] px-3 py-2 text-paper focus:outline-none focus:border-amber"
+                      className="font-mono text-xs rounded-sm border border-paper/20 surface px-3 py-2 text-paper focus:outline-none focus:border-ember"
                     >
                       {ACTIONS.map((a) => (
                         <option key={a.value} value={a.value}>
@@ -251,13 +251,13 @@ export default function RailsPage() {
                       if (e.key === "Enter") addRule();
                     }}
                     placeholder="e.g. Always ask before sending email"
-                    className="font-body text-sm rounded-sm border border-paper/20 bg-[#0B0E17] px-3 py-2 text-paper placeholder:text-paper/30 focus:outline-none focus:border-amber"
+                    className="font-body text-sm rounded-sm border border-paper/20 surface px-3 py-2 text-paper placeholder:text-paper/30 focus:outline-none focus:border-ember"
                   />
                 </label>
                 <div>
                   <button
                     onClick={addRule}
-                    className="font-display text-xs uppercase tracking-wider px-4 py-2 rounded-sm border border-amber text-amber hover:bg-amber hover:text-[#06070B] font-semibold transition-colors"
+                    className="font-display text-xs uppercase tracking-wider px-4 py-2 rounded-sm border border-ember text-ember hover:bg-ember hover:text-void font-semibold transition-colors"
                   >
                     Add Rule
                   </button>
@@ -266,17 +266,17 @@ export default function RailsPage() {
             </section>
           </div>
 
-          <section className="rounded-sm border border-paper/12 bg-[#0B0E17] p-5 flex flex-col gap-3 self-start lg:sticky lg:top-20">
+          <section className="rounded-sm border border-paper/12 surface p-5 flex flex-col gap-3 self-start lg:sticky lg:top-20">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-base font-medium uppercase tracking-wider text-paper">
                 JSON Payload Preview
               </h2>
-              {dirty && <span className="font-mono text-xs text-amber">unsaved changes</span>}
+              {dirty && <span className="font-mono text-xs text-ember">unsaved changes</span>}
             </div>
             <p className="font-body text-xs text-paper/50">
               Exact payload sent to <code className="text-paper/75">PUT /v1/rails</code>.
             </p>
-            <pre className="font-mono text-xs text-paper/85 bg-[#06070B] rounded-sm border border-paper/10 p-3.5 overflow-x-auto max-h-[28rem]">
+            <pre className="font-mono text-xs text-paper/85 bg-void rounded-sm border border-paper/10 p-3.5 overflow-x-auto max-h-[28rem]">
               {JSON.stringify(preview, null, 2)}
             </pre>
           </section>

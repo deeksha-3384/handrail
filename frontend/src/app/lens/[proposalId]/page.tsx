@@ -215,16 +215,16 @@ export default function ProvenanceLensPage() {
   }, [selectedNode, proposal]);
 
   return (
-    <main className="min-h-screen bg-[#06070B] px-6 py-8 max-w-6xl mx-auto flex flex-col gap-6">
+    <main className="min-h-screen bg-void px-6 py-8 max-w-6xl mx-auto flex flex-col gap-6">
       {/* Top Bar */}
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-paper/10 pb-5">
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-3 font-mono text-xs">
-            <Link href="/proposals" className="text-paper/55 hover:text-amber transition-colors">
+            <Link href="/proposals" className="text-paper/55 hover:text-ember transition-colors">
               ← Proposal Inbox
             </Link>
             <span className="text-paper/20">/</span>
-            <span className="uppercase tracking-widest text-amber">Provenance Lens</span>
+            <span className="uppercase tracking-widest text-ember">Provenance Lens</span>
           </div>
 
           <h1 className="font-display text-2xl font-medium tracking-tight text-paper md:text-3xl">
@@ -255,7 +255,7 @@ export default function ProvenanceLensPage() {
           <span className="font-mono text-xs">{error}</span>
           <button
             onClick={load}
-            className="font-display text-xs uppercase tracking-wider underline text-amber"
+            className="font-display text-xs uppercase tracking-wider underline text-ember"
           >
             Retry
           </button>
@@ -269,12 +269,12 @@ export default function ProvenanceLensPage() {
       {graph && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Interactive React Flow Canvas */}
-          <section className="lg:col-span-8 rounded-sm border border-paper/12 bg-[#080A11] overflow-hidden flex flex-col">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-paper/10 bg-[#0F1320] px-4 py-2.5 font-mono text-[11px] text-paper/60">
+          <section className="lg:col-span-8 rounded-sm border border-paper/12 bg-obsidian overflow-hidden flex flex-col">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-paper/10 surface px-4 py-2.5 font-mono text-[11px] text-paper/60">
               <span>Click any node or edge to inspect lineage</span>
               <div className="flex items-center gap-3">
                 <span className="text-rail">■ Trusted</span>
-                <span className="text-amber">■ Derived</span>
+                <span className="text-ember">■ Derived</span>
                 <span className="text-block">■ Untrusted / Cut</span>
               </div>
             </div>
@@ -300,7 +300,7 @@ export default function ProvenanceLensPage() {
                 proOptions={{ hideAttribution: true }}
               >
                 <Background color="rgba(250,246,236,0.08)" gap={20} />
-                <Controls className="!bg-[#0B0E17] !border-paper/15 !text-paper" />
+                <Controls className="!surface !border-paper/15 !text-paper" />
                 <MiniMap
                   nodeColor={(n) => {
                     const found = graph.nodes.find((x) => x.id === n.id);
@@ -314,9 +314,9 @@ export default function ProvenanceLensPage() {
           </section>
 
           {/* Right Inspector Panel */}
-          <aside className="lg:col-span-4 rounded-sm border border-paper/12 bg-[#0B0E17] p-5 flex flex-col gap-4 self-start">
+          <aside className="lg:col-span-4 rounded-sm border border-paper/12 surface p-5 flex flex-col gap-4 self-start">
             <div className="border-b border-paper/10 pb-3">
-              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-amber">
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-ember">
                 Node / Edge Inspector
               </span>
               <h2 className="mt-1 font-display text-lg font-medium text-paper">
@@ -340,17 +340,17 @@ export default function ProvenanceLensPage() {
 
             {selectedNode && (
               <div className="flex flex-col gap-3 font-mono text-xs">
-                <div className="rounded-sm border border-paper/10 bg-[#06070B] p-3">
+                <div className="rounded-sm border border-paper/10 bg-void p-3">
                   <div className="text-[10px] uppercase text-paper/45">Node ID</div>
                   <div className="mt-1 text-paper break-all">{selectedNode.id}</div>
                 </div>
 
-                <div className="rounded-sm border border-paper/10 bg-[#06070B] p-3">
+                <div className="rounded-sm border border-paper/10 bg-void p-3">
                   <div className="text-[10px] uppercase text-paper/45">Label</div>
                   <div className="mt-1 text-paper break-words">{selectedNode.label}</div>
                 </div>
 
-                <div className="rounded-sm border border-paper/10 bg-[#06070B] p-3 flex items-center justify-between">
+                <div className="rounded-sm border border-paper/10 bg-void p-3 flex items-center justify-between">
                   <span className="text-[10px] uppercase text-paper/45">Trust Level</span>
                   <span
                     style={{
@@ -364,8 +364,8 @@ export default function ProvenanceLensPage() {
                 </div>
 
                 {matchedArgument && (
-                  <div className="rounded-sm border border-amber/30 bg-[#06070B] p-3 flex flex-col gap-2">
-                    <div className="text-[10px] uppercase text-amber">
+                  <div className="rounded-sm border border-ember/30 bg-void p-3 flex flex-col gap-2">
+                    <div className="text-[10px] uppercase text-ember">
                       Matched Argument ({matchedArgument.name})
                     </div>
                     <div className="text-paper/85 break-words">
@@ -386,7 +386,7 @@ export default function ProvenanceLensPage() {
 
             {selectedEdge && (
               <div className="flex flex-col gap-3 font-mono text-xs">
-                <div className="rounded-sm border border-paper/10 bg-[#06070B] p-3">
+                <div className="rounded-sm border border-paper/10 bg-void p-3">
                   <div className="text-[10px] uppercase text-paper/45">Flow</div>
                   <div className="mt-1 text-paper break-all">
                     {selectedEdge.from} → {selectedEdge.to}

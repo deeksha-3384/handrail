@@ -21,7 +21,7 @@ const KIND_META: Record<
   },
   provenance: {
     label: "Provenance",
-    badge: "border-amber/40 bg-amber/15 text-amber",
+    badge: "border-ember/40 bg-ember/15 text-ember",
   },
   policy: {
     label: "Security Decision",
@@ -73,9 +73,9 @@ function renderDataPlainText(data: Record<string, unknown>) {
         return (
           <div
             key={key}
-            className="rounded-sm border border-paper/10 bg-[#06070B] p-3.5"
+            className="rounded-sm border border-paper/10 bg-void p-3.5"
           >
-            <div className="font-mono text-[10px] uppercase tracking-wider text-amber/80">
+            <div className="font-mono text-[10px] uppercase tracking-wider text-ember/80">
               {key}
             </div>
             {isPrimitive ? (
@@ -134,16 +134,16 @@ export default function AttackReplayPage() {
   const currentStep = filteredSteps[safeIndex] ?? null;
 
   return (
-    <main className="min-h-screen bg-[#06070B] px-6 py-10 max-w-5xl mx-auto flex flex-col gap-6">
+    <main className="min-h-screen bg-void px-6 py-10 max-w-5xl mx-auto flex flex-col gap-6">
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-paper/10 pb-6">
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-3 font-mono text-xs">
-            <Link href="/arena" className="text-paper/55 hover:text-amber transition-colors">
+            <Link href="/arena" className="text-paper/55 hover:text-ember transition-colors">
               ← Attack Arena
             </Link>
             <span className="text-paper/20">/</span>
-            <span className="uppercase tracking-widest text-amber">Attack Replay</span>
+            <span className="uppercase tracking-widest text-ember">Attack Replay</span>
           </div>
 
           <h1 className="font-display text-2xl font-medium tracking-tight text-paper md:text-3xl">
@@ -158,7 +158,7 @@ export default function AttackReplayPage() {
         </div>
 
         {/* Mode Filter */}
-        <div className="flex rounded-sm border border-paper/15 bg-[#0B0E17] p-1">
+        <div className="flex rounded-sm border border-paper/15 surface p-1">
           {(["all", "baseline", "handrail"] as const).map((m) => (
             <button
               key={m}
@@ -169,7 +169,7 @@ export default function AttackReplayPage() {
               }}
               className={`px-3 py-1.5 rounded-sm font-mono text-xs uppercase tracking-wider transition-colors ${
                 modeFilter === m
-                  ? "bg-paper text-[#06070B] font-semibold"
+                  ? "bg-paper text-void font-semibold"
                   : "text-paper/60 hover:text-paper"
               }`}
             >
@@ -184,7 +184,7 @@ export default function AttackReplayPage() {
           <span className="font-mono text-xs">{error}</span>
           <button
             onClick={load}
-            className="font-display text-xs uppercase tracking-wider underline text-amber"
+            className="font-display text-xs uppercase tracking-wider underline text-ember"
           >
             Retry
           </button>
@@ -196,7 +196,7 @@ export default function AttackReplayPage() {
       )}
 
       {replay && filteredSteps.length === 0 && (
-        <div className="rounded-sm border border-paper/10 bg-[#0B0E17] p-8 text-center font-body text-sm text-paper/60">
+        <div className="rounded-sm border border-paper/10 surface p-8 text-center font-body text-sm text-paper/60">
           No replay steps recorded for this filter.
         </div>
       )}
@@ -215,8 +215,8 @@ export default function AttackReplayPage() {
                   onClick={() => setActiveIndex(idx)}
                   className={`text-left rounded-sm border p-3.5 transition-colors ${
                     active
-                      ? "border-amber/70 bg-[#121622]"
-                      : "border-paper/10 bg-[#0B0E17] hover:border-paper/25"
+                      ? "border-ember/70 bg-graphite"
+                      : "border-paper/10 surface hover:border-paper/25"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -237,7 +237,7 @@ export default function AttackReplayPage() {
           </aside>
 
           {/* Right: Active Step Detail */}
-          <section className="lg:col-span-8 rounded-sm border border-paper/12 bg-[#0B0E17] p-6 flex flex-col gap-5 self-start">
+          <section className="lg:col-span-8 rounded-sm border border-paper/12 surface p-6 flex flex-col gap-5 self-start">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-paper/10 pb-4">
               <div className="flex items-center gap-2.5 flex-wrap">
                 <span
@@ -255,7 +255,7 @@ export default function AttackReplayPage() {
                   type="button"
                   onClick={() => setActiveIndex((i) => Math.max(0, i - 1))}
                   disabled={safeIndex === 0}
-                  className="font-mono text-xs uppercase px-3 py-1.5 rounded-sm border border-paper/20 text-paper/80 hover:border-amber hover:text-amber disabled:opacity-35"
+                  className="font-mono text-xs uppercase px-3 py-1.5 rounded-sm border border-paper/20 text-paper/80 hover:border-ember hover:text-ember disabled:opacity-35"
                 >
                   ← Prev
                 </button>
@@ -268,7 +268,7 @@ export default function AttackReplayPage() {
                     setActiveIndex((i) => Math.min(filteredSteps.length - 1, i + 1))
                   }
                   disabled={safeIndex >= filteredSteps.length - 1}
-                  className="font-mono text-xs uppercase px-3 py-1.5 rounded-sm border border-paper/20 text-paper/80 hover:border-amber hover:text-amber disabled:opacity-35"
+                  className="font-mono text-xs uppercase px-3 py-1.5 rounded-sm border border-paper/20 text-paper/80 hover:border-ember hover:text-ember disabled:opacity-35"
                 >
                   Next →
                 </button>

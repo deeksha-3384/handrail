@@ -90,9 +90,9 @@ export function ProposalCard({
   }
 
   return (
-    <div className="relative overflow-hidden rounded-sm border border-paper/12 bg-[#0B0E17]/95 p-5 flex flex-col gap-3.5 transition-colors hover:border-amber/40">
+    <div className="relative overflow-hidden rounded-sm border border-paper/12 surface p-5 flex flex-col gap-3.5 transition-colors hover:border-ember/40">
       {isPending && (
-        <span className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-block via-amber to-amber" />
+        <span className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-block via-ember to-ember" />
       )}
 
       <div className="flex items-start justify-between gap-3 flex-wrap">
@@ -121,7 +121,7 @@ export function ProposalCard({
       </div>
 
       {editing && (
-        <div className="rounded-sm border border-rail/40 bg-[#07090F] p-3.5 flex flex-col gap-3">
+        <div className="rounded-sm border border-rail/40 bg-void/80 p-3.5 flex flex-col gap-3">
           <p className="font-body text-xs text-paper/60">
             Edit values below. Anything you change is treated as coming from you, and the backend
             re-checks the policy when you save.
@@ -134,7 +134,7 @@ export function ProposalCard({
                 value={drafts[a.name] ?? ""}
                 onChange={(e) => setDrafts((d) => ({ ...d, [a.name]: e.target.value }))}
                 disabled={pending !== null}
-                className="font-mono text-sm rounded-sm border border-paper/20 bg-[#0B0E17] px-3 py-2 text-paper focus:outline-none focus:border-amber"
+                className="font-mono text-sm rounded-sm border border-paper/20 surface px-3 py-2 text-paper focus:outline-none focus:border-ember"
               />
             </label>
           ))}
@@ -159,11 +159,11 @@ export function ProposalCard({
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-paper/8 pt-3">
         <div className="font-mono text-xs text-paper/45">
-          <span className="text-amber/80">{proposal.rule_id}</span> — {proposal.decision_reason}
+          <span className="text-ember/80">{proposal.rule_id}</span> — {proposal.decision_reason}
         </div>
         <Link
           href={`/lens/${proposal.id}`}
-          className="font-mono text-[11px] uppercase tracking-wider text-paper/60 hover:text-amber transition-colors"
+          className="font-mono text-[11px] uppercase tracking-wider text-paper/60 hover:text-ember transition-colors"
         >
           Provenance Lens →
         </Link>
@@ -182,7 +182,7 @@ export function ProposalCard({
             <button
               onClick={startEdit}
               disabled={pending !== null}
-              className="font-display text-xs uppercase tracking-wider px-4 py-2 rounded-sm border border-amber/50 text-amber hover:bg-amber/10 disabled:opacity-50"
+              className="font-display text-xs uppercase tracking-wider px-4 py-2 rounded-sm border border-ember/50 text-ember hover:bg-ember/10 disabled:opacity-50"
             >
               Edit
             </button>

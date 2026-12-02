@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -8,7 +8,7 @@ const STEPS = [
   {
     id: "intercept",
     badge: "INTERCEPTED",
-    badgeClass: "bg-amber/20 text-amber border-amber/40",
+    badgeClass: "bg-ember/20 text-ember border-ember/40",
     title: "Agent calls gmail_send_message",
     note: "Handrail pauses execution before any external API is touched.",
   },
@@ -44,7 +44,7 @@ export function DiffApprovalDemo() {
     <section className="relative z-10 mx-auto max-w-6xl px-6 py-24">
       <div className="grid grid-cols-1 items-center gap-12 md:grid-cols-2">
         <div className="flex flex-col gap-6">
-          <span className="font-mono text-xs uppercase tracking-widest text-amber">
+          <span className="font-mono text-xs uppercase tracking-widest text-ember">
             Argument-Level Provenance
           </span>
           <h2 className="font-display text-3xl leading-tight text-paper md:text-5xl">
@@ -64,7 +64,7 @@ export function DiffApprovalDemo() {
             </Link>
             <Link
               href="/arena"
-              className="rounded-lg border border-amber/40 bg-amber/10 px-6 py-3 font-display text-sm font-semibold text-amber transition-colors hover:bg-amber/20"
+              className="rounded-lg border border-ember/40 bg-ember/10 px-6 py-3 font-display text-sm font-semibold text-ember transition-colors hover:bg-ember/20"
             >
               Run Attack Arena
             </Link>
@@ -137,7 +137,7 @@ export function DiffApprovalDemo() {
                 type="button"
                 onClick={() => setStepIndex(idx)}
                 className={`h-1.5 flex-1 rounded-full transition-colors ${
-                  idx === stepIndex ? "bg-amber" : "bg-paper/15"
+                  idx === stepIndex ? "bg-ember" : "bg-paper/15"
                 }`}
                 aria-label={`Step ${idx + 1}: ${s.title}`}
               />

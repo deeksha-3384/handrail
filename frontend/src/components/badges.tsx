@@ -17,7 +17,7 @@ export function TierBadge({ tier }: { tier: Tier }) {
 
 const DECISION_STYLE: Record<Decision, string> = {
   allow: "bg-approve/15 text-approve border-approve/40",
-  request_approval: "bg-amber/15 text-amber border-amber/40",
+  request_approval: "bg-caution/15 text-caution border-caution/40",
   block: "bg-block/15 text-block border-block/40",
 };
 

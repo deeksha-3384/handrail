@@ -74,9 +74,9 @@ export default function ProposalsPage() {
   }, [proposals, filter]);
 
   return (
-    <main className="min-h-screen bg-[#06070B] px-6 py-10 max-w-4xl mx-auto flex flex-col gap-6">
+    <main className="min-h-screen bg-void px-6 py-10 max-w-4xl mx-auto flex flex-col gap-6">
       <div className="flex flex-col gap-2 border-b border-paper/10 pb-6">
-        <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-amber">
+        <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-ember">
           Execution Gate · Live Stream
         </span>
         <div className="flex items-center gap-3 flex-wrap">
@@ -84,7 +84,7 @@ export default function ProposalsPage() {
             Proposal Inbox
           </h1>
           {counts.pending > 0 && (
-            <span className="font-mono text-xs px-2.5 py-0.5 rounded-sm bg-amber/15 text-amber border border-amber/40">
+            <span className="font-mono text-xs px-2.5 py-0.5 rounded-sm bg-caution/15 text-caution border border-caution/40">
               {counts.pending} waiting
             </span>
           )}
@@ -105,12 +105,12 @@ export default function ProposalsPage() {
               onClick={() => setFilter(f.key)}
               className={`font-mono text-xs uppercase tracking-wider px-3.5 py-1.5 rounded-sm border transition-colors ${
                 active
-                  ? "bg-paper text-[#06070B] border-paper font-semibold"
-                  : "border-paper/15 bg-[#0B0E17] text-paper/65 hover:border-amber/40 hover:text-paper"
+                  ? "bg-paper text-void border-paper font-semibold"
+                  : "border-paper/15 surface text-paper/65 hover:border-ember/40 hover:text-paper"
               }`}
             >
               {f.label}
-              <span className={`ml-2 ${active ? "text-[#06070B]/70" : "text-paper/40"}`}>
+              <span className={`ml-2 ${active ? "text-void/70" : "text-paper/40"}`}>
                 {counts[f.key]}
               </span>
             </button>
@@ -121,7 +121,7 @@ export default function ProposalsPage() {
       {error && (
         <div className="rounded-sm border border-block/40 bg-block/10 text-paper p-4 flex items-center justify-between">
           <span className="font-mono text-xs">{error}</span>
-          <button onClick={load} className="font-display text-xs uppercase tracking-wider underline text-amber">
+          <button onClick={load} className="font-display text-xs uppercase tracking-wider underline text-ember">
             Retry
           </button>
         </div>
@@ -130,7 +130,7 @@ export default function ProposalsPage() {
       {proposals === null && !error && <p className="font-mono text-xs text-paper/50">Loading proposals...</p>}
 
       {proposals !== null && proposals.length === 0 && (
-        <div className="rounded-sm border border-paper/10 bg-[#0B0E17] p-8 text-center">
+        <div className="rounded-sm border border-paper/10 surface p-8 text-center">
           <p className="font-body text-sm text-paper/60">
             No proposals yet — they will appear here live the moment an agent requests an action.
           </p>
